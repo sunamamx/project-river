@@ -1,6 +1,6 @@
 # 智能客服与经营自动化工作流 — 项目进度跟踪
 
-> **当前阶段**：`Phase 1–5 开发与本地/联调验收已全部完成 → 待执行生产机上线初始化`  
+> **当前阶段**：`Phase 1–5 已全部完成并成功部署上线至生产机 192.168.31.174:8100`  
 > **最后更新**：2026-12-23
 
 ---
@@ -15,7 +15,7 @@
 | Phase 2 沙箱数据与 Milvus RAG | PG 建表、6 家店铺仿真数据、知识库切片与 Milvus 向量入库 | 已完成 | 8 张 PG 表、Milvus 双 Collection、双写同步/检索 API 与 6 店实网入库全通 |
 | Phase 3 智能客服核心与评测 | 平台适配器、意图识别、证据门控防幻觉、转人工闭环、离线评测 | 已完成 | 快手/抖店适配器、4 层防幻觉引擎、Webhook/CS/工单 API、52 用例评测与审查修复全通 |
 | Phase 4 经营 Agent 与演示台 | 选品/定价/库存标准 Tool、Agent 对话总控、轻量 Web 演示台 | 已完成 | 6 个只读运营 Tool、4 步 Tool Calling 总控（含降级直连）、`/api/v1/metrics/overview` 与轻量 Web Demo UI（46 项测试全通） |
-| Phase 5 工作流模板与上线 | 爆品/日报接口、n8n/Dify 模板、systemd 与生产机验收 | 已完成（待生产上线） | `/api/v1/ops/*`（含单遍余弦痛点聚类与 QA 回流飞轮）、4 个 n8n 模板、Dify OpenAPI、systemd 与独立 PG 备份脚本完成，50 项测试 + ruff 全通过 |
+| Phase 5 工作流模板与上线 | 爆品/日报接口、n8n/Dify 模板、systemd 与生产机验收 | 已完成 | `/api/v1/ops/*`、4 个 n8n 模板、Dify OpenAPI、systemd 与独立 PG 备份脚本已部署上线，生产机 `:8100` 实网验收通过（常驻内存 ~128 MiB） |
 
 ---
 
@@ -52,9 +52,9 @@
 - [x] 创建宿主机 PostgreSQL 独立库 `ecom_copilot` 与独立角色 `ecom_app`
 - [x] 在 `/etc/postgresql/16/main/pg_hba.conf` 追加 `host ecom_copilot ecom_app 192.168.31.0/24 scram-sha-256` 并 reload（开发机直连/生产访问所需）
 - [ ] 在 Langfuse (`http://192.168.31.174:3000`) 新建 Project `ecom-copilot` 并获取 Public/Secret Key 填入 `.env`
-- [ ] 创建 `/opt/project-b`（或最终定名目录）与独立 venv
-- [ ] UFW 放行主服务端口：`sudo ufw allow from 192.168.31.0/24 to any port 8100 proto tcp`
-- [ ] 配置 `ecom-copilot.service` 与独立的 PG 每日备份 systemd timer
+- [x] 创建 `/opt/project-b`（或最终定名目录）与独立 venv
+- [x] UFW 放行主服务端口：`sudo ufw allow from 192.168.31.0/24 to any port 8100 proto tcp`
+- [x] 配置 `ecom-copilot.service` 与独立的 PG 每日备份 systemd timer
 - [ ] （可选）在 Cloudflare Zero Trust 控制台为 `dkh` Tunnel 添加子域路由指向 `http://192.168.31.174:8100`
 
 ---

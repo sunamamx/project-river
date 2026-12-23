@@ -260,12 +260,12 @@
           <h2>会话参数</h2>
           <label>店铺（6 店沙箱）</label>
           <select id="cs-shop">
-            <option value="ks_apparel_01">ks_apparel_01 · 极简重磅男装（快手）</option>
-            <option value="ks_women_02">ks_women_02 · 轻熟通勤女装（快手）</option>
-            <option value="ks_general_03">ks_general_03 · 居家日用百货（快手）</option>
-            <option value="dy_apparel_04">dy_apparel_04 · 户外冲锋衣专营（抖店）</option>
-            <option value="dy_women_05">dy_women_05 · 复古针织女装（抖店）</option>
-            <option value="dy_general_06">dy_general_06 · 厨房收纳好物（抖店）</option>
+            <option value="ks_apparel_01">ks_apparel_01 · 星辰潮流男装旗舰店（快手）</option>
+            <option value="ks_apparel_02">ks_apparel_02 · 轻奢女装甄选馆（快手）</option>
+            <option value="ks_general_01">ks_general_01 · 居家好物百货铺（快手）</option>
+            <option value="dy_apparel_01">dy_apparel_01 · 森系休闲服饰专营店（抖店）</option>
+            <option value="dy_apparel_02">dy_apparel_02 · 跃动户外运动精选（抖店）</option>
+            <option value="dy_general_01">dy_general_01 · 极简收纳生活馆（抖店）</option>
           </select>
           <label>平台</label>
           <select id="cs-platform">
@@ -322,18 +322,18 @@
           <label>限定店铺（可选）</label>
           <select id="agent-shop">
             <option value="">全部 6 家店铺</option>
-            <option value="ks_apparel_01">ks_apparel_01 · 极简重磅男装</option>
-            <option value="ks_women_02">ks_women_02 · 轻熟通勤女装</option>
-            <option value="ks_general_03">ks_general_03 · 居家日用百货</option>
-            <option value="dy_apparel_04">dy_apparel_04 · 户外冲锋衣专营</option>
-            <option value="dy_women_05">dy_women_05 · 复古针织女装</option>
-            <option value="dy_general_06">dy_general_06 · 厨房收纳好物</option>
+            <option value="ks_apparel_01">ks_apparel_01 · 星辰潮流男装旗舰店</option>
+            <option value="ks_apparel_02">ks_apparel_02 · 轻奢女装甄选馆</option>
+            <option value="ks_general_01">ks_general_01 · 居家好物百货铺</option>
+            <option value="dy_apparel_01">dy_apparel_01 · 森系休闲服饰专营店</option>
+            <option value="dy_apparel_02">dy_apparel_02 · 跃动户外运动精选</option>
+            <option value="dy_general_01">dy_general_01 · 极简收纳生活馆</option>
           </select>
           <label>常用运营指令（只读工具）</label>
           <div class="preset-list">
             <button class="btn-ghost agent-preset" data-msg="巡检全部店铺的库存断货、滞销和高退货率预警">库存与退货预警</button>
             <button class="btn-ghost agent-preset" data-msg="分析本周全店爆品与潜力款排行">爆品与潜力款</button>
-            <button class="btn-ghost agent-preset" data-msg="测算 KS-A-001 降价到 119 元的净毛利和盈亏平衡价">毛利定价测算</button>
+            <button class="btn-ghost agent-preset" data-msg="测算 KS-M-001 降价到 119 元的净毛利和盈亏平衡价">毛利定价测算</button>
             <button class="btn-ghost agent-preset" data-msg="汇总近 7 天客服自动回复率、闭环率和 Top 拒答原因">客服质量汇总</button>
             <button class="btn-ghost agent-preset" data-msg="语义搜索防风防水的冲锋衣商品">语义搜商品</button>
           </div>
@@ -412,8 +412,9 @@
       try {
         const res = await fetch('/health/deps');
         const data = await res.json();
-        pill.textContent = '系统状态: ' + data.status.toUpperCase();
-        pill.className = 'badge ' + (data.status === 'ok' ? 'ok' : 'warn');
+        const st = data.overall_status || data.status || 'unknown';
+        pill.textContent = '系统状态: ' + st.toUpperCase();
+        pill.className = 'badge ' + (st === 'ok' ? 'ok' : 'warn');
         depsBox.innerHTML = Object.entries(data.dependencies || {}).map(([k, v]) => {
           const cls = v.status === 'ok' ? 'ok' : (v.status === 'disabled' || v.status === 'not_configured' ? 'warn' : 'danger');
           return `<span class="badge ${cls}">${k}: ${v.status} (${v.latency_ms}ms)</span>`;
