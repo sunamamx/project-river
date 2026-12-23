@@ -1,0 +1,95 @@
+openapi: 3.1.0
+info:
+  title: Ecom-Copilot Milvus Knowledge Base & Ops Tool API
+  version: 1.0.0
+  description: >
+    OpenAPI specification for importing Ecom-Copilot's Milvus semantic search
+    and operational overview endpoints as Dify Custom HTTP Tools.
+servers:
+  - url: http://192.168.31.174:8100
+    description: Production LAN Ecom-Copilot API
+paths:
+  /api/v1/kb/search:
+    post:
+      operationId: searchEcomKnowledgeBase
+      summary: 检索电商商品、售后规则、物流政策与历史优质 QA 记忆库（Milvus）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - query
+              properties:
+                query:
+                  type: string
+                  description: 买家咨询问题或运营检索关键词
+                shop_id:
+                  type: string
+                  nullable: true
+                  description: 可选店铺ID，如 ks_apparel_01；不传则跨全店检索
+                top_k:
+                  type: integer
+                  default: 5
+                  minimum: 1
+                  maximum: 20
+                doc_types:
+                  type: array
+                  items:
+                    type: string
+                    enum: [product, policy, logistics, faq]
+                  nullable: true
+                include_global:
+                  type: boolean
+                  default: true
+                include_qa_memory:
+                  type: boolean
+                  default: true
+      responses:
+        "200":
+          description: 检索结果（包含 kb_hits 与 qa_hits 及最高相似度得分）
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  query:
+                    type: string
+                  kb_top_score:
+                    type: number
+                  qa_top_score:
+                    type: number
+                  kb_hits:
+                    type: array
+                    items:
+                      type: object
+                  qa_hits:
+                    type: array
+                    items:
+                      type: object
+  /api/v1/metrics/overview:
+    get:
+      operationId: getEcomMetricsOverview
+      summary: 查询近 N 天 6 店客服自动回复率、独立闭环率、首响耗时与经营概览
+      parameters:
+        - name: days
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 7
+            minimum: 1
+            maximum: 90
+        - name: shop_id
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: 实时指标与 6 店运营概览
+          content:
+            application/json:
+              schema:
+                type: object

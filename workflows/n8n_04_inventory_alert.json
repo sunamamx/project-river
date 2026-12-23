@@ -1,0 +1,113 @@
+{
+  "name": "04_ecom_inventory_and_ticket_alert",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 */4 * * *"
+            }
+          ]
+        }
+      },
+      "id": "cron-4h-alerts",
+      "name": "Cron: 每 4 小时巡检",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.ECOM_API_BASE || 'http://192.168.31.174:8100' }}/api/v1/ops/alerts?low_stock_threshold=30&high_return_threshold=0.20",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "http-get-alerts",
+      "name": "HTTP: 拉取断货/滞销/高退货与工单告警",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.has_alerts }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "if-has-alerts",
+      "name": "IF: 存在异常预警?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [760, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.NOTIFY_WEBHOOK_URL || 'https://example.com/webhook/ecom-alert' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ msgtype: 'markdown', markdown: { content: $json.markdown } }) }}",
+        "options": {}
+      },
+      "id": "http-push-alerts",
+      "name": "Webhook: 推送运营异常告警",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1020, 220]
+    }
+  ],
+  "connections": {
+    "Cron: 每 4 小时巡检": {
+      "main": [
+        [
+          {
+            "node": "HTTP: 拉取断货/滞销/高退货与工单告警",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP: 拉取断货/滞销/高退货与工单告警": {
+      "main": [
+        [
+          {
+            "node": "IF: 存在异常预警?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF: 存在异常预警?": {
+      "main": [
+        [
+          {
+            "node": "Webhook: 推送运营异常告警",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [
+    {
+      "name": "ecom-copilot"
+    }
+  ]
+}

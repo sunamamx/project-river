@@ -1,0 +1,113 @@
+{
+  "name": "01_ecom_data_ingestion_dual_write",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ecom-ingest-products",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-ingest-trigger",
+      "name": "Webhook: 接收商品入库批次",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ECOM_API_BASE || 'http://192.168.31.174:8100' }}/api/v1/ingest/products",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ items: $json.body?.items || $json.items || [], sync_kb: true, force_sync: false }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "http-ingest-products",
+      "name": "HTTP: 双写 PG + Milvus",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{ $json.failed || 0 }}",
+              "operation": "larger",
+              "value2": 0
+            }
+          ]
+        }
+      },
+      "id": "if-ingest-failed",
+      "name": "IF: 存在同步失败?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [720, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.NOTIFY_WEBHOOK_URL || 'https://example.com/webhook/ecom-alert' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ msgtype: 'markdown', markdown: { content: '### 数据入库同步告警\\n- 成功入库: ' + $json.upserted + '\\n- Milvus 同步: ' + $json.kb_synced + '\\n- 失败条数: **' + $json.failed + '**' } }) }}",
+        "options": {}
+      },
+      "id": "http-notify-ingest-failure",
+      "name": "Webhook: 推送入库失败告警",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [980, 220]
+    }
+  ],
+  "connections": {
+    "Webhook: 接收商品入库批次": {
+      "main": [
+        [
+          {
+            "node": "HTTP: 双写 PG + Milvus",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP: 双写 PG + Milvus": {
+      "main": [
+        [
+          {
+            "node": "IF: 存在同步失败?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF: 存在同步失败?": {
+      "main": [
+        [
+          {
+            "node": "Webhook: 推送入库失败告警",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [
+    {
+      "name": "ecom-copilot"
+    }
+  ]
+}

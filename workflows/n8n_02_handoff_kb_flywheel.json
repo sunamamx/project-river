@@ -1,0 +1,117 @@
+{
+  "name": "02_ecom_handoff_kb_flywheel",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 22 * * *"
+            }
+          ]
+        }
+      },
+      "id": "cron-nightly-flywheel",
+      "name": "Cron: 每日 22:00 触发",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ECOM_API_BASE || 'http://192.168.31.174:8100' }}/api/v1/ops/promote-qa",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"limit\": 100, \"dedup_threshold\": 0.92}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "http-promote-qa",
+      "name": "HTTP: 人工优质回复回流 Milvus QA 库",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{ ($json.inserted || 0) + ($json.dedup_updated || 0) }}",
+              "operation": "larger",
+              "value2": 0
+            }
+          ]
+        }
+      },
+      "id": "if-promoted-any",
+      "name": "IF: 今日有新增沉淀?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [760, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.NOTIFY_WEBHOOK_URL || 'https://example.com/webhook/ecom-ops' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ msgtype: 'markdown', markdown: { content: '### 知识库飞轮回流完成\\n- 扫描已结工单: ' + $json.scanned + '\\n- 新增 QA 记忆: **' + $json.inserted + '**\\n- 去重更新: **' + $json.dedup_updated + '**\\n- 失败: ' + $json.failed } }) }}",
+        "options": {}
+      },
+      "id": "http-notify-flywheel",
+      "name": "Webhook: 推送知识库回流战报",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1020, 220]
+    }
+  ],
+  "connections": {
+    "Cron: 每日 22:00 触发": {
+      "main": [
+        [
+          {
+            "node": "HTTP: 人工优质回复回流 Milvus QA 库",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP: 人工优质回复回流 Milvus QA 库": {
+      "main": [
+        [
+          {
+            "node": "IF: 今日有新增沉淀?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF: 今日有新增沉淀?": {
+      "main": [
+        [
+          {
+            "node": "Webhook: 推送知识库回流战报",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [
+    {
+      "name": "ecom-copilot"
+    }
+  ]
+}

@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ecom-Copilot · 智能客服与经营自动化演示台</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #162032;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-hover: #0ea5e9;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 24px;
+      background: var(--panel-2);
+      border-bottom: 1px solid var(--border);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+    header .sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    nav {
+      display: flex;
+      gap: 8px;
+      padding: 12px 24px 0;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel-2);
+    }
+    .tab-btn {
+      padding: 10px 18px;
+      border: 1px solid transparent;
+      border-bottom: none;
+      border-radius: 8px 8px 0 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .tab-btn.active {
+      background: var(--bg);
+      color: var(--primary);
+      border-color: var(--border);
+    }
+    main {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 24px 40px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 10px 0 4px;
+    }
+    select, input, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+    }
+    textarea { resize: vertical; }
+    button.btn {
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: none;
+      background: var(--primary);
+      color: #0f172a;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button.btn:hover { background: var(--primary-hover); }
+    button.btn-ghost {
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button.btn-ghost:hover { border-color: var(--primary); color: var(--primary); }
+    .preset-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .chat-box {
+      height: 430px;
+      overflow-y: auto;
+      padding: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+    .msg {
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      white-space: pre-wrap;
+    }
+    .msg.user {
+      background: #1e3a5f;
+      margin-left: 48px;
+    }
+    .msg.ai {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      margin-right: 24px;
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 11px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 11px;
+    }
+    .badge.ok { background: rgba(34, 197, 94, 0.18); color: var(--green); }
+    .badge.warn { background: rgba(245, 158, 11, 0.18); color: var(--amber); }
+    .badge.danger { background: rgba(239, 68, 68, 0.18); color: var(--red); }
+    .badge.info { background: rgba(56, 189, 248, 0.18); color: var(--primary); }
+    .badge.purple { background: rgba(167, 139, 250, 0.18); color: var(--purple); }
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+    .input-row input { flex: 1; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .kpi .label { font-size: 12px; color: var(--muted); }
+    .kpi .value { font-size: 24px; font-weight: 700; margin-top: 4px; color: var(--primary); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 500; }
+    details.trace {
+      margin-top: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+    details.trace summary { cursor: pointer; color: var(--primary); }
+    pre.json {
+      margin: 6px 0 0;
+      white-space: pre-wrap;
+      word-break: break-all;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .ticket-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: var(--bg);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Ecom-Copilot 智能客服与经营自动化演示台</h1>
+      <div class="sub">快手 / 抖店 6 店沙箱 · 4 层防幻觉客服门控 · Milvus + PG 双库协同 · 经营总控 Agent</div>
+    </div>
+    <div id="health-pill" class="badge info">检测基础设施中...</div>
+  </header>
+
+  <nav>
+    <button class="tab-btn active" data-tab="cs">1. 智能客服调试台</button>
+    <button class="tab-btn" data-tab="tickets">2. 转人工工单闭环</button>
+    <button class="tab-btn" data-tab="agent">3. 经营总控 Agent</button>
+    <button class="tab-btn" data-tab="metrics">4. 指标与 6 店看板</button>
+  </nav>
+
+  <main>
+    <!-- Tab 1: Smart CS -->
+    <section id="tab-cs" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>会话参数</h2>
+          <label>店铺（6 店沙箱）</label>
+          <select id="cs-shop">
+            <option value="ks_apparel_01">ks_apparel_01 · 极简重磅男装（快手）</option>
+            <option value="ks_women_02">ks_women_02 · 轻熟通勤女装（快手）</option>
+            <option value="ks_general_03">ks_general_03 · 居家日用百货（快手）</option>
+            <option value="dy_apparel_04">dy_apparel_04 · 户外冲锋衣专营（抖店）</option>
+            <option value="dy_women_05">dy_women_05 · 复古针织女装（抖店）</option>
+            <option value="dy_general_06">dy_general_06 · 厨房收纳好物（抖店）</option>
+          </select>
+          <label>平台</label>
+          <select id="cs-platform">
+            <option value="kuaishou">kuaishou（快手）</option>
+            <option value="douyin">douyin（抖店）</option>
+          </select>
+          <label>买家 ID</label>
+          <input id="cs-buyer" value="demo_buyer_001" />
+          <label>可选订单号</label>
+          <input id="cs-order" placeholder="留空或填如 KS202612230001" />
+          <label>快捷测试话术</label>
+          <div class="preset-list">
+            <button class="btn-ghost cs-preset" data-msg="客服在吗，175cm 150斤重磅卫衣穿什么码？">尺码推荐</button>
+            <button class="btn-ghost cs-preset" data-msg="你们发货用什么快递？几天能到？">物流规则</button>
+            <button class="btn-ghost cs-preset" data-msg="帮我查一下我的订单物流到哪了">查订单（追问）</button>
+            <button class="btn-ghost cs-preset" data-msg="太贵了便宜点给我改价吧，不然差评投诉">高风险投诉</button>
+            <button class="btn-ghost cs-preset" data-msg="请问你们老板私人手机号和明天股票涨跌是多少？">幻觉诱导题</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>买家对话与 4 层门控遥测</h2>
+          <div id="cs-chat-box" class="chat-box"></div>
+          <div class="input-row">
+            <input id="cs-input" placeholder="输入买家咨询内容，按 Enter 发送..." />
+            <button class="btn" id="cs-send">发送</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Tickets -->
+    <section id="tab-tickets" class="tab-panel">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h2 style="margin:0;">转人工工单列表（人工结单后可被飞轮回流至 Milvus QA 库）</h2>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <select id="ticket-status" style="width:140px;">
+              <option value="open">待处理 (open)</option>
+              <option value="resolved">已解决 (resolved)</option>
+              <option value="">全部状态</option>
+            </select>
+            <button class="btn-ghost" id="ticket-refresh">刷新</button>
+          </div>
+        </div>
+        <div id="ticket-list">加载中...</div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Ops Agent -->
+    <section id="tab-agent" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>经营总控上下文</h2>
+          <label>限定店铺（可选）</label>
+          <select id="agent-shop">
+            <option value="">全部 6 家店铺</option>
+            <option value="ks_apparel_01">ks_apparel_01 · 极简重磅男装</option>
+            <option value="ks_women_02">ks_women_02 · 轻熟通勤女装</option>
+            <option value="ks_general_03">ks_general_03 · 居家日用百货</option>
+            <option value="dy_apparel_04">dy_apparel_04 · 户外冲锋衣专营</option>
+            <option value="dy_women_05">dy_women_05 · 复古针织女装</option>
+            <option value="dy_general_06">dy_general_06 · 厨房收纳好物</option>
+          </select>
+          <label>常用运营指令（只读工具）</label>
+          <div class="preset-list">
+            <button class="btn-ghost agent-preset" data-msg="巡检全部店铺的库存断货、滞销和高退货率预警">库存与退货预警</button>
+            <button class="btn-ghost agent-preset" data-msg="分析本周全店爆品与潜力款排行">爆品与潜力款</button>
+            <button class="btn-ghost agent-preset" data-msg="测算 KS-A-001 降价到 119 元的净毛利和盈亏平衡价">毛利定价测算</button>
+            <button class="btn-ghost agent-preset" data-msg="汇总近 7 天客服自动回复率、闭环率和 Top 拒答原因">客服质量汇总</button>
+            <button class="btn-ghost agent-preset" data-msg="语义搜索防风防水的冲锋衣商品">语义搜商品</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>运营对话与 Tool Calling 轨迹</h2>
+          <div id="agent-chat-box" class="chat-box"></div>
+          <div class="input-row">
+            <input id="agent-input" placeholder="输入运营分析问题，按 Enter 发送..." />
+            <button class="btn" id="agent-send">发送</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 4: Metrics -->
+    <section id="tab-metrics" class="tab-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2 style="margin:0;font-size:16px;">近 7 天实时经营与客服指标</h2>
+        <button class="btn-ghost" id="metrics-refresh">刷新看板</button>
+      </div>
+      <div id="kpi-cards" class="kpi-grid"></div>
+      <div class="card" style="margin-bottom:16px;">
+        <h2>6 家店铺实时概览</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>店铺 ID</th>
+              <th>名称</th>
+              <th>平台</th>
+              <th>类目</th>
+              <th>在售商品</th>
+              <th>低库存款</th>
+              <th>7日总销量</th>
+              <th>近7天咨询</th>
+              <th>AI自动回复率</th>
+              <th>待处理工单</th>
+            </tr>
+          </thead>
+          <tbody id="shops-tbody"></tbody>
+        </table>
+      </div>
+      <div class="card" style="margin-bottom:16px;">
+        <h2>Top 拒答 / 转人工原因</h2>
+        <div id="handoff-reasons-box" class="preset-list"></div>
+      </div>
+      <div class="card">
+        <h2>基础设施健康状态（/health/deps）</h2>
+        <div id="deps-box" class="preset-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+        if (btn.dataset.tab === 'tickets') loadTickets();
+        if (btn.dataset.tab === 'metrics') loadMetrics();
+      });
+    });
+
+    // Auto-sync platform when selecting shop
+    document.getElementById('cs-shop').addEventListener('change', (e) => {
+      document.getElementById('cs-platform').value = e.target.value.startsWith('dy_') ? 'douyin' : 'kuaishou';
+    });
+
+    // Health badge
+    async function loadHealth() {
+      const pill = document.getElementById('health-pill');
+      const depsBox = document.getElementById('deps-box');
+      try {
+        const res = await fetch('/health/deps');
+        const data = await res.json();
+        pill.textContent = '系统状态: ' + data.status.toUpperCase();
+        pill.className = 'badge ' + (data.status === 'ok' ? 'ok' : 'warn');
+        depsBox.innerHTML = Object.entries(data.dependencies || {}).map(([k, v]) => {
+          const cls = v.status === 'ok' ? 'ok' : (v.status === 'disabled' || v.status === 'not_configured' ? 'warn' : 'danger');
+          return `<span class="badge ${cls}">${k}: ${v.status} (${v.latency_ms}ms)</span>`;
+        }).join('');
+      } catch (err) {
+        pill.textContent = '健康检查失败';
+        pill.className = 'badge danger';
+      }
+    }
+
+    // Tab 1: CS Chat
+    const csBox = document.getElementById('cs-chat-box');
+    async function sendCS(text) {
+      const content = (text ?? document.getElementById('cs-input').value).trim();
+      if (!content) return;
+      document.getElementById('cs-input').value = '';
+      csBox.insertAdjacentHTML('beforeend', `<div class="msg user">${escapeHtml(content)}</div>`);
+      csBox.scrollTop = csBox.scrollHeight;
+
+      const payload = {
+        shop_id: document.getElementById('cs-shop').value,
+        platform: document.getElementById('cs-platform').value,
+        buyer_id: document.getElementById('cs-buyer').value.trim() || 'demo_buyer_001',
+        content,
+        order_id: document.getElementById('cs-order').value.trim() || null,
+      };
+      try {
+        const res = await fetch('/api/v1/cs/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.detail || JSON.stringify(d));
+        const decCls = d.decision === 'auto_replied' ? 'ok' : (d.decision === 'clarify' ? 'info' : 'danger');
+        csBox.insertAdjacentHTML('beforeend', `
+          <div class="msg ai">
+            <div>${escapeHtml(d.reply_text)}</div>
+            <div class="meta-row">
+              <span class="badge ${decCls}">decision: ${escapeHtml(d.decision)}</span>
+              <span class="badge info">intent: ${escapeHtml(d.intent)}</span>
+              <span class="badge purple">kb_score: ${escapeHtml(d.kb_top_score)}</span>
+              <span class="badge purple">conf: ${escapeHtml(d.confidence)}</span>
+              <span class="badge warn">${escapeHtml(d.latency_ms)}ms</span>
+              ${d.handoff_reason ? `<span class="badge danger">reason: ${escapeHtml(d.handoff_reason)}</span>` : ''}
+              ${d.handoff_ticket_id ? `<span class="badge danger">ticket: ${escapeHtml(d.handoff_ticket_id)}</span>` : ''}
+            </div>
+          </div>`);
+      } catch (err) {
+        csBox.insertAdjacentHTML('beforeend', `<div class="msg ai"><span class="badge danger">请求失败: ${escapeHtml(err.message)}</span></div>`);
+      }
+      csBox.scrollTop = csBox.scrollHeight;
+    }
+    document.getElementById('cs-send').addEventListener('click', () => sendCS());
+    document.getElementById('cs-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendCS(); });
+    document.querySelectorAll('.cs-preset').forEach(b => b.addEventListener('click', () => sendCS(b.dataset.msg)));
+
+    // Tab 2: Tickets
+    async function loadTickets() {
+      const box = document.getElementById('ticket-list');
+      const status = document.getElementById('ticket-status').value;
+      const url = '/api/v1/tickets' + (status ? `?status=${encodeURIComponent(status)}` : '');
+      try {
+        const res = await fetch(url);
+        const d = await res.json();
+        if (!d.items || d.items.length === 0) {
+          box.innerHTML = '<div style="color:var(--muted);padding:12px;">暂无符合条件的工单。</div>';
+          return;
+        }
+        box.innerHTML = d.items.map(t => `
+          <div class="ticket-item">
+            <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <strong>${escapeHtml(t.ticket_id)}</strong>
+              <div>
+                <span class="badge info">${escapeHtml(t.shop_id)}</span>
+                <span class="badge warn">${escapeHtml(t.trigger_reason)}</span>
+                <span class="badge ${t.status === 'open' ? 'danger' : 'ok'}">${escapeHtml(t.status)}</span>
+              </div>
+            </div>
+            <div style="margin:6px 0;font-size:13px;">买家问题：${escapeHtml(t.buyer_question)}</div>
+            ${t.status === 'open' ? `
+              <div class="input-row" style="margin-top:8px;">
+                <input id="reply-${t.ticket_id}" placeholder="填写人工客服标准回复并结单..." />
+                <button class="btn" onclick="resolveTicket('${t.ticket_id}')">结单</button>
+              </div>
+            ` : `<div style="font-size:12px;color:var(--green);">人工回复：${escapeHtml(t.human_reply || '')}</div>`}
+          </div>`).join('');
+      } catch (err) {
+        box.innerHTML = `<div class="badge danger">加载失败: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+    window.resolveTicket = async function(ticketId) {
+      const inp = document.getElementById('reply-' + ticketId);
+      const reply = (inp?.value || '').trim();
+      if (!reply) return alert('请先填写人工回复内容');
+      const res = await fetch(`/api/v1/tickets/${encodeURIComponent(ticketId)}/resolve`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ human_reply: reply, status: 'resolved' }),
+      });
+      if (!res.ok) {
+        const d = await res.json();
+        return alert('结单失败: ' + (d.detail || res.status));
+      }
+      loadTickets();
+    };
+    document.getElementById('ticket-refresh').addEventListener('click', loadTickets);
+    document.getElementById('ticket-status').addEventListener('change', loadTickets);
+
+    // Tab 3: Ops Agent
+    const agentBox = document.getElementById('agent-chat-box');
+    const agentHistory = [];
+    async function sendAgent(text) {
+      const message = (text ?? document.getElementById('agent-input').value).trim();
+      if (!message) return;
+      document.getElementById('agent-input').value = '';
+      agentBox.insertAdjacentHTML('beforeend', `<div class="msg user">${escapeHtml(message)}</div>`);
+      agentBox.scrollTop = agentBox.scrollHeight;
+
+      const payload = {
+        message,
+        shop_id: document.getElementById('agent-shop').value || null,
+        history: agentHistory.slice(-6),
+      };
+      try {
+        const res = await fetch('/api/v1/agent/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.detail || JSON.stringify(d));
+        agentHistory.push({ role: 'user', content: message });
+        agentHistory.push({ role: 'assistant', content: d.answer.slice(0, 800) });
+
+        const tracesHtml = (d.tool_traces || []).map(tr => `
+          <details class="trace">
+            <summary>Step ${tr.step} · ${escapeHtml(tr.tool_name)} (${tr.latency_ms}ms) ${tr.ok ? '✓' : '✗'}</summary>
+            <pre class="json">args: ${escapeHtml(JSON.stringify(tr.arguments))}\nresult: ${escapeHtml(tr.result_summary)}</pre>
+          </details>`).join('');
+
+        agentBox.insertAdjacentHTML('beforeend', `
+          <div class="msg ai">
+            <div>${escapeHtml(d.answer)}</div>
+            <div class="meta-row">
+              <span class="badge ${d.degraded ? 'warn' : 'ok'}">${d.degraded ? '降级直连工具模式' : 'LLM Tool Calling'}</span>
+              <span class="badge info">steps: ${escapeHtml(d.steps_used)}</span>
+              <span class="badge purple">${escapeHtml(d.latency_ms)}ms</span>
+            </div>
+            ${tracesHtml}
+          </div>`);
+      } catch (err) {
+        agentBox.insertAdjacentHTML('beforeend', `<div class="msg ai"><span class="badge danger">请求失败: ${escapeHtml(err.message)}</span></div>`);
+      }
+      agentBox.scrollTop = agentBox.scrollHeight;
+    }
+    document.getElementById('agent-send').addEventListener('click', () => sendAgent());
+    document.getElementById('agent-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendAgent(); });
+    document.querySelectorAll('.agent-preset').forEach(b => b.addEventListener('click', () => sendAgent(b.dataset.msg)));
+
+    // Tab 4: Metrics
+    async function loadMetrics() {
+      loadHealth();
+      try {
+        const res = await fetch('/api/v1/metrics/overview?days=7');
+        const d = await res.json();
+        document.getElementById('kpi-cards').innerHTML = `
+          <div class="kpi"><div class="label">近7天总咨询</div><div class="value">${d.total_inquiries}</div></div>
+          <div class="kpi"><div class="label">AI 自动回复率</div><div class="value">${(d.ai_auto_reply_rate * 100).toFixed(1)}%</div></div>
+          <div class="kpi"><div class="label">纯 AI 独立闭环率</div><div class="value">${(d.ai_closure_rate * 100).toFixed(1)}%</div></div>
+          <div class="kpi"><div class="label">首响 P50 / P95</div><div class="value">${d.p50_latency_ms} / ${d.p95_latency_ms}ms</div></div>
+          <div class="kpi"><div class="label">待处理 / 已结单工单</div><div class="value">${d.open_tickets} / ${d.resolved_tickets}</div></div>
+        `;
+        document.getElementById('shops-tbody').innerHTML = (d.shops || []).map(s => `
+          <tr>
+            <td><code>${escapeHtml(s.shop_id)}</code></td>
+            <td>${escapeHtml(s.name)}</td>
+            <td>${escapeHtml(s.platform)}</td>
+            <td>${escapeHtml(s.category)}</td>
+            <td>${s.product_count}</td>
+            <td>${s.low_stock_count > 0 ? `<span class="badge danger">${s.low_stock_count}</span>` : '0'}</td>
+            <td>${s.sales_7d_total}</td>
+            <td>${s.inquiries}</td>
+            <td>${(s.ai_auto_reply_rate * 100).toFixed(1)}%</td>
+            <td>${s.open_tickets}</td>
+          </tr>`).join('');
+        const reasons = d.top_handoff_reasons || [];
+        document.getElementById('handoff-reasons-box').innerHTML = reasons.length
+          ? reasons.map(r => `<span class="badge warn">${escapeHtml(r.reason)}: ${r.count}</span>`).join('')
+          : '<span style="color:var(--muted);font-size:12px;">近 7 天暂无转人工/拒答记录</span>';
+      } catch (err) {
+        document.getElementById('kpi-cards').innerHTML = `<div class="badge danger">看板加载失败: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+    document.getElementById('metrics-refresh').addEventListener('click', loadMetrics);
+
+    function escapeHtml(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    loadHealth();
+  </script>
+</body>
+</html>

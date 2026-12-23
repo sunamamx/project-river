@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily PostgreSQL backup for ecom_copilot database
+After=postgresql.service
+
+[Service]
+Type=oneshot
+User=postgres
+ExecStart=/bin/bash -lc 'mkdir -p /var/backups/ecom-copilot && pg_dump -Fc ecom_copilot -f /var/backups/ecom-copilot/ecom_copilot_$(date +%%Y%%m%%d_%%H%%M%%S).dump && find /var/backups/ecom-copilot -type f -name "ecom_copilot_*.dump" -mtime +14 -delete'
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=pg-backup-ecom

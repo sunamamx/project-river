@@ -1,0 +1,87 @@
+{
+  "name": "03_ecom_daily_ops_digest",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * *"
+            }
+          ]
+        }
+      },
+      "id": "cron-daily-digest",
+      "name": "Cron: 每日 09:00 触发",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ECOM_API_BASE || 'http://192.168.31.174:8100' }}/api/v1/ops/daily-digest",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"days\": 1, \"cluster_threshold\": 0.80}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "http-daily-digest",
+      "name": "HTTP: 生成经营与客服日报（含痛点聚类）",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.NOTIFY_WEBHOOK_URL || 'https://example.com/webhook/ecom-daily' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ msgtype: 'markdown', markdown: { content: $json.markdown } }) }}",
+        "options": {}
+      },
+      "id": "http-push-digest",
+      "name": "Webhook: 推送 Markdown 经营日报",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [780, 300]
+    }
+  ],
+  "connections": {
+    "Cron: 每日 09:00 触发": {
+      "main": [
+        [
+          {
+            "node": "HTTP: 生成经营与客服日报（含痛点聚类）",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP: 生成经营与客服日报（含痛点聚类）": {
+      "main": [
+        [
+          {
+            "node": "Webhook: 推送 Markdown 经营日报",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [
+    {
+      "name": "ecom-copilot"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+[Unit]
+Description=Run daily PostgreSQL backup for ecom_copilot at 03:30
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+RandomizedDelaySec=10m
+Persistent=true
+Unit=pg-backup-ecom.service
+
+[Install]
+WantedBy=timers.target

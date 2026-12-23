@@ -1,0 +1,21 @@
+[Unit]
+Description=Ecom-Copilot Smart Customer Service & Ops Automation API
+After=network-online.target postgresql.service redis-server.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=swhite
+Group=swhite
+WorkingDirectory=/opt/project-b
+EnvironmentFile=/opt/project-b/.env
+ExecStart=/opt/project-b/venv/bin/uvicorn app.main:app --host 192.168.31.174 --port 8100 --workers 1
+Restart=always
+RestartSec=5
+MemoryMax=512M
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=ecom-copilot
+
+[Install]
+WantedBy=multi-user.target
