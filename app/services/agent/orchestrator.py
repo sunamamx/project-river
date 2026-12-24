@@ -7,6 +7,7 @@ import time
 from typing import Any
 
 from app.core.container import AppContainer
+from app.core.llm import strip_think_tags
 from app.services.agent.schemas import AgentChatRequest, AgentChatResponse, ToolCallTrace
 from app.services.agent.tools import OPENAI_TOOL_DEFINITIONS, OpsAgentToolkit
 
@@ -83,7 +84,7 @@ class OpsAgentOrchestrator:
                 tool_calls = getattr(msg, "tool_calls", None) or []
 
                 if not tool_calls:
-                    answer = (msg.content or "").strip()
+                    answer = strip_think_tags(msg.content or "")
                     break
 
                 steps_used = step
@@ -150,7 +151,7 @@ class OpsAgentOrchestrator:
                     max_tokens=1024,
                     tools=None,
                 )
-                answer = (final_resp.choices[0].message.content or "").strip()
+                answer = strip_think_tags(final_resp.choices[0].message.content or "")
 
         except Exception as exc:
             logger.warning("Ops Agent LLM failed, falling back to deterministic tools: %s", exc)

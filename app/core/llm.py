@@ -5,17 +5,25 @@ import re
 import time
 from typing import Any
 
-from openai import AsyncOpenAI, NotFoundError
+from openai import AsyncOpenAI, BadRequestError, NotFoundError
 
 from app.core.config import Settings
 from app.core.schemas import DependencyStatus
 
 _JSON_FENCE_RE = re.compile(r"```(?:json)?\s*(.*?)\s*```", re.DOTALL | re.IGNORECASE)
+_THINK_BLOCK_RE = re.compile(r"<think>.*?</think>", re.DOTALL | re.IGNORECASE)
+
+
+def strip_think_tags(raw_text: str) -> str:
+    """Remove inline <think>...</think> reasoning blocks emitted by reasoning models."""
+    if not raw_text:
+        return ""
+    return _THINK_BLOCK_RE.sub("", raw_text).strip()
 
 
 def extract_json_object(raw_text: str) -> dict[str, Any]:
-    """Parse a JSON object from LLM output, tolerating markdown fences and prose wrappers."""
-    cleaned = raw_text.strip()
+    """Parse a JSON object from LLM output, tolerating think tags, markdown fences and prose."""
+    cleaned = strip_think_tags(raw_text)
     match = _JSON_FENCE_RE.search(cleaned)
     if match:
         cleaned = match.group(1).strip()
@@ -57,6 +65,10 @@ class LLMClient:
             )
         return self._client
 
+    @property
+    def _is_minimax(self) -> bool:
+        return "minimax" in self._settings.llm_base_url.lower()
+
     async def chat_completion(
         self,
         messages: list[dict[str, Any]],
@@ -66,12 +78,26 @@ class LLMClient:
         tools: list[dict[str, Any]] | None = None,
         response_format: dict[str, Any] | None = None,
     ) -> Any:
-        kwargs: dict[str, Any] = {
-            "model": self._settings.llm_model,
-            "messages": messages,
-            "temperature": temperature,
-            "max_tokens": max_tokens,
-        }
+        if self._is_minimax:
+            kwargs: dict[str, Any] = {
+                "model": self._settings.llm_model,
+                "messages": messages,
+                "temperature": 1.0,
+                "top_p": 0.95,
+                "extra_body": {"reasoning_split": True},
+            }
+            if self._settings.llm_max_completion_tokens is not None:
+                kwargs["max_completion_tokens"] = self._settings.llm_max_completion_tokens
+            effort = self._settings.llm_reasoning_effort.strip().lower()
+            if effort in {"low", "medium", "high", "xhigh", "max"}:
+                kwargs["reasoning_effort"] = effort
+        else:
+            kwargs = {
+                "model": self._settings.llm_model,
+                "messages": messages,
+                "temperature": temperature,
+                "max_tokens": max_tokens,
+            }
         if tools:
             kwargs["tools"] = tools
         if response_format:
@@ -85,12 +111,20 @@ class LLMClient:
         temperature: float = 0.1,
         max_tokens: int = 1024,
     ) -> dict[str, Any]:
-        resp = await self.chat_completion(
-            messages=messages,
-            temperature=temperature,
-            max_tokens=max_tokens,
-            response_format={"type": "json_object"},
-        )
+        try:
+            resp = await self.chat_completion(
+                messages=messages,
+                temperature=temperature,
+                max_tokens=max_tokens,
+                response_format={"type": "json_object"},
+            )
+        except BadRequestError:
+            resp = await self.chat_completion(
+                messages=messages,
+                temperature=temperature,
+                max_tokens=max_tokens,
+                response_format=None,
+            )
         content = resp.choices[0].message.content or ""
         return extract_json_object(content)
 

@@ -44,11 +44,13 @@ class Settings(BaseSettings):
     embedding_dim: int = Field(default=1024, ge=1)
     embedding_timeout_seconds: float = Field(default=15.0, gt=0)
 
-    # Cloud OpenAI-compatible LLM API
-    llm_base_url: str = "https://api.openai.com/v1"
+    # Cloud OpenAI-compatible LLM API (e.g. MiniMax CN: https://api.minimax.cn/v1)
+    llm_base_url: str = "https://api.minimax.cn/v1"
     llm_api_key: str = ""
-    llm_model: str = "gpt-4o-mini"
-    llm_timeout_seconds: float = Field(default=30.0, gt=0)
+    llm_model: str = "MiniMax-M3.1-Flash"
+    llm_reasoning_effort: str = "low"
+    llm_max_completion_tokens: int | None = Field(default=None, ge=1)
+    llm_timeout_seconds: float = Field(default=45.0, gt=0)
 
     # Langfuse v3
     langfuse_enabled: bool = False

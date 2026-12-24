@@ -5,7 +5,6 @@ import json
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from pathlib import Path
-from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
@@ -247,8 +246,8 @@ async def test_daily_digest_clustering_llm_and_idempotent_upsert() -> None:
 
         # Second call with LLM enabled updates the same DailyMetric row idempotently
         container.settings = Settings(_env_file=None, llm_api_key="sk-test")
-        llm_json = json.dumps(
-            {
+        container.llm.chat_json = AsyncMock(
+            return_value={
                 "items": [
                     {
                         "cluster_id": 1,
@@ -256,13 +255,7 @@ async def test_daily_digest_clustering_llm_and_idempotent_upsert() -> None:
                         "suggestion": "在详情页首屏补充预缩水工艺与洗涤说明。",
                     }
                 ]
-            },
-            ensure_ascii=False,
-        )
-        container.llm.chat_completion = AsyncMock(
-            return_value=SimpleNamespace(
-                choices=[SimpleNamespace(message=SimpleNamespace(content=llm_json))]
-            )
+            }
         )
         d2 = await svc.generate_daily_digest(metric_date=date(2026, 12, 23), days=1)
         assert d2.llm_summarized is True

@@ -12,7 +12,6 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 
 from app.core.container import AppContainer
-from app.core.llm import extract_json_object
 from app.db.models import DailyMetric, HandoffTicket, Message, Order
 from app.services.agent.tools import OpsAgentToolkit
 from app.services.metrics import MetricsService
@@ -362,13 +361,11 @@ class OpsAutomationService:
             },
         ]
         try:
-            resp = await self._container.llm.chat_completion(
+            parsed = await self._container.llm.chat_json(
                 messages=messages,
                 temperature=0.2,
                 max_tokens=600,
-                response_format={"type": "json_object"},
             )
-            parsed = extract_json_object(resp.choices[0].message.content or "")
             items_by_id = {
                 int(item["cluster_id"]): item
                 for item in (parsed.get("items") or [])
