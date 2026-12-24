@@ -1,6 +1,15 @@
 {
+  "id": "ecomWorkflow02Flywheel",
   "name": "02_ecom_handoff_kb_flywheel",
   "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-flywheel-trigger",
+      "name": "手动触发测试",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [240, 140]
+    },
     {
       "parameters": {
         "rule": {
@@ -21,7 +30,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ $env.ECOM_API_BASE || 'http://192.168.31.174:8100' }}/api/v1/ops/promote-qa",
+        "url": "http://192.168.31.174:8100/api/v1/ops/promote-qa",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={\"limit\": 100, \"dedup_threshold\": 0.92}",
@@ -38,25 +47,37 @@
     {
       "parameters": {
         "conditions": {
-          "number": [
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
             {
-              "value1": "={{ ($json.inserted || 0) + ($json.dedup_updated || 0) }}",
-              "operation": "larger",
-              "value2": 0
+              "id": "cond-promoted-any",
+              "leftValue": "={{ ($json.inserted || 0) + ($json.dedup_updated || 0) }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
             }
-          ]
-        }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
       },
       "id": "if-promoted-any",
       "name": "IF: 今日有新增沉淀?",
       "type": "n8n-nodes-base.if",
-      "typeVersion": 2,
+      "typeVersion": 2.2,
       "position": [760, 300]
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ $env.NOTIFY_WEBHOOK_URL || 'https://example.com/webhook/ecom-ops' }}",
+        "url": "https://open.feishu.cn/open-apis/bot/v2/hook/REPLACE_WITH_YOUR_WEBHOOK",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ msgtype: 'markdown', markdown: { content: '### 知识库飞轮回流完成\\n- 扫描已结工单: ' + $json.scanned + '\\n- 新增 QA 记忆: **' + $json.inserted + '**\\n- 去重更新: **' + $json.dedup_updated + '**\\n- 失败: ' + $json.failed } }) }}",
@@ -66,10 +87,23 @@
       "name": "Webhook: 推送知识库回流战报",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [1020, 220]
+      "position": [1020, 220],
+      "disabled": true,
+      "notes": "配置飞书/企微 Webhook URL 后启用本节点"
     }
   ],
   "connections": {
+    "手动触发测试": {
+      "main": [
+        [
+          {
+            "node": "HTTP: 人工优质回复回流 Milvus QA 库",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Cron: 每日 22:00 触发": {
       "main": [
         [
@@ -108,10 +142,5 @@
   "active": false,
   "settings": {
     "executionOrder": "v1"
-  },
-  "tags": [
-    {
-      "name": "ecom-copilot"
-    }
-  ]
+  }
 }

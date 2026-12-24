@@ -1,6 +1,15 @@
 {
+  "id": "ecomWorkflow03Digest",
   "name": "03_ecom_daily_ops_digest",
   "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-digest-trigger",
+      "name": "手动触发测试",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [240, 140]
+    },
     {
       "parameters": {
         "rule": {
@@ -21,7 +30,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ $env.ECOM_API_BASE || 'http://192.168.31.174:8100' }}/api/v1/ops/daily-digest",
+        "url": "http://192.168.31.174:8100/api/v1/ops/daily-digest",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={\"days\": 1, \"cluster_threshold\": 0.80}",
@@ -38,7 +47,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ $env.NOTIFY_WEBHOOK_URL || 'https://example.com/webhook/ecom-daily' }}",
+        "url": "https://open.feishu.cn/open-apis/bot/v2/hook/REPLACE_WITH_YOUR_WEBHOOK",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ msgtype: 'markdown', markdown: { content: $json.markdown } }) }}",
@@ -48,10 +57,23 @@
       "name": "Webhook: 推送 Markdown 经营日报",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [780, 300]
+      "position": [780, 300],
+      "disabled": true,
+      "notes": "配置飞书/企微 Webhook URL 后启用本节点"
     }
   ],
   "connections": {
+    "手动触发测试": {
+      "main": [
+        [
+          {
+            "node": "HTTP: 生成经营与客服日报（含痛点聚类）",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Cron: 每日 09:00 触发": {
       "main": [
         [
@@ -78,10 +100,5 @@
   "active": false,
   "settings": {
     "executionOrder": "v1"
-  },
-  "tags": [
-    {
-      "name": "ecom-copilot"
-    }
-  ]
+  }
 }

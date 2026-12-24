@@ -570,8 +570,21 @@ class OpsAgentToolkit:
             include_global=True,
             include_qa_memory=False,
         )
-        hits = [
-            {
+        hits = []
+        for h in res.get("kb_hits", []):
+            meta_raw = h.get("metadata_json")
+            meta: dict[str, Any] = {}
+            if isinstance(meta_raw, dict):
+                meta = meta_raw
+            elif isinstance(meta_raw, str) and meta_raw:
+                try:
+                    parsed_meta = json.loads(meta_raw)
+                    if isinstance(parsed_meta, dict):
+                        meta = parsed_meta
+                except json.JSONDecodeError:
+                    meta = {}
+
+            hit_item: dict[str, Any] = {
                 "doc_id": h.get("doc_id"),
                 "doc_type": h.get("doc_type"),
                 "shop_id": h.get("shop_id"),
@@ -579,8 +592,13 @@ class OpsAgentToolkit:
                 "score": round(float(h.get("score") or 0.0), 4),
                 "content": h.get("content"),
             }
-            for h in res.get("kb_hits", [])
-        ]
+            if meta.get("file_name"):
+                hit_item["file_name"] = meta["file_name"]
+            if meta.get("section"):
+                hit_item["section"] = meta["section"]
+            if meta.get("page_no") is not None:
+                hit_item["page_no"] = meta["page_no"]
+            hits.append(hit_item)
         return {
             "query": query,
             "top_score": round(float(res.get("kb_top_score") or 0.0), 4),

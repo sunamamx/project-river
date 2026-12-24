@@ -1,7 +1,7 @@
 # 智能客服与经营自动化工作流 — 项目进度跟踪
 
-> **当前阶段**：`Phase 1–5 已全部完成并成功部署上线至生产机 192.168.31.174:8100`  
-> **最后更新**：2026-12-23
+> **当前阶段**：`Phase 6 进行中（Step 1 & Step 2 已完成，待执行 Step 3 真 LLM 52 用例评测）`  
+> **最后更新**：2026-12-24
 
 ---
 
@@ -16,16 +16,21 @@
 | Phase 3 智能客服核心与评测 | 平台适配器、意图识别、证据门控防幻觉、转人工闭环、离线评测 | 已完成 | 快手/抖店适配器、4 层防幻觉引擎、Webhook/CS/工单 API、52 用例评测与审查修复全通 |
 | Phase 4 经营 Agent 与演示台 | 选品/定价/库存标准 Tool、Agent 对话总控、轻量 Web 演示台 | 已完成 | 6 个只读运营 Tool、4 步 Tool Calling 总控（含降级直连）、`/api/v1/metrics/overview` 与轻量 Web Demo UI（46 项测试全通） |
 | Phase 5 工作流模板与上线 | 爆品/日报接口、n8n/Dify 模板、systemd 与生产机验收 | 已完成 | `/api/v1/ops/*`、4 个 n8n 模板、Dify OpenAPI、systemd 与独立 PG 备份脚本已部署上线，生产机 `:8100` 实网验收通过（常驻内存 ~128 MiB） |
+| Phase 5.5 企业 RAG 与文件上传 | MiniMax + Langfuse 接入、PDF/DOCX/MD 解析上传接口、20 篇企业级知识库入库 | 已完成 | 6 大依赖全绿；支持 PDF `page_no` / DOCX / MD 上传；20 篇企业文档（55,726 字 / 227 chunks）双域隔离上线（`33245fd`） |
+| Phase 6 闭环演示与实网验收 | Web 演示台补齐（文件上传 + 内部知识问答 + Agent 内部检索）、n8n 实网导入联调、真 LLM 52 用例评测留档 | 进行中（Step 1–2 完成） | 详见 `docs/PHASE6_PLAN.md` |
 
 ---
 
 ## 二、当前任务清单
 
 ### 进行中（Doing）
-- （Phase 1–5 代码与模板开发已全部完成，待在生产机执行最终初始化与上线部署）
+- 推进 Phase 6（Step 1 与 Step 2 已完成，下一步 Step 3 真 LLM 52 用例评测）
 
 ### 待办（Todo）
-- [ ] 在生产机完成下方「生产机手工部署待办清单」并运行 `.\scripts\deploy.ps1 -m "..." -InstallDeps` 上线验收
+- [x] **P6-Step 1**：升级 Web 演示台（新增「知识库与文件上传」Tab、`INTERNAL` 内部检索面板）+ 增强经营 Agent `search_company_knowledge` 溯源字段（`file_name` / `section` / `page_no`）
+- [x] **P6-Step 2**：在生产机 n8n (`:8888`) 导入 4 个工作流模板并实网触发联调（日报痛点聚类、拒答回流、统一入库、库存告警）
+- [ ] **P6-Step 3**：使用生产 MiniMax LLM 执行 52 用例完整离线评测，输出真实效果指标报告并核验 Langfuse Trace
+- [ ] **P6-Step 4**：（可选）配置 Cloudflare Tunnel 公网演示子域 / 飞书或企微推送通道
 
 ### 已完成（Done）
 - [x] `2026-12-23` 核对生产机（`swhite-zzh` / `192.168.31.174`）状态参数与避坑红线
@@ -42,6 +47,8 @@
 - [x] `2026-12-23` **Phase 3 完成及审查修复**：完成快手/抖店适配器、4 层防幻觉客服引擎、Webhook/CS/工单 6 个 REST 接口、52 用例评测脚本，并修复审查发现的 5 项缺陷（订单查询 IDOR 隔离、非订单咨询免受历史纠纷误杀、工单重复结单 409 + Redis 会话缓存失效、评测脚本默认清理并清理存量 `eval_*` 残留、订单号提示与 Redis 幂等键异常回滚）
 - [x] `2026-12-23` **Phase 4 完成及审查修复**：实现实时指标聚合服务（`GET /api/v1/metrics/overview`）、6 个只读经营分析/测算工具、OpenAI Tool Calling 经营总控 Agent（`POST /api/v1/agent/chat`）及轻量 Web Demo UI（`GET /`），并修复审查发现的 Milvus `metadata_json` 解析、工具参数过滤、降级示例提示与前端 DOM 折叠问题
 - [x] `2026-12-23` **Phase 5 完成**：实现经营自动化接口（`POST /api/v1/ops/daily-digest` 含单遍余弦痛点聚类、`POST /api/v1/ops/promote-qa` 拒答回流飞轮、`GET /api/v1/ops/alerts`）、4 个 n8n 工作流模板 + Dify OpenAPI 规范（`workflows/`）、生产 systemd 单元与独立 PG 备份 timer（`deploy/`），50 项测试 + ruff 全通过
+- [x] `2026-12-24` **MiniMax LLM 与 Langfuse 独立 Project 接入上线**：配置 `MiniMax-M3.1-Flash` 与 Langfuse `ecom-copilot` 独立项目，部署至生产机 `:8100`，`/health/deps` 六大依赖全绿
+- [x] `2026-12-24` **Phase 5.5 企业级 RAG 与多格式文件上传上线**：新增 `app/services/kb/parser.py`、`POST /api/v1/ingest/kb/file` 及 `scripts/ingest_files.py`（支持 PDF 保留 `page_no`、DOCX、MD、TXT）；扩充 12 篇企业文档至 `data/company_kb/`，连同初始 8 篇共 20 篇 / 55,726 字 / 227 chunks 入库生产 PG+Milvus，57 单测 + 5 集成测试全通并部署上线（`33245fd`）
 
 ---
 
@@ -51,7 +58,7 @@
 
 - [x] 创建宿主机 PostgreSQL 独立库 `ecom_copilot` 与独立角色 `ecom_app`
 - [x] 在 `/etc/postgresql/16/main/pg_hba.conf` 追加 `host ecom_copilot ecom_app 192.168.31.0/24 scram-sha-256` 并 reload（开发机直连/生产访问所需）
-- [ ] 在 Langfuse (`http://192.168.31.174:3000`) 新建 Project `ecom-copilot` 并获取 Public/Secret Key 填入 `.env`
+- [x] 在 Langfuse (`http://192.168.31.174:3000`) 新建 Project `ecom-copilot` 并获取 Public/Secret Key 填入 `.env`
 - [x] 创建 `/opt/project-b`（或最终定名目录）与独立 venv
 - [x] UFW 放行主服务端口：`sudo ufw allow from 192.168.31.0/24 to any port 8100 proto tcp`
 - [x] 配置 `ecom-copilot.service` 与独立的 PG 每日备份 systemd timer
@@ -70,3 +77,11 @@
 - 完成 **Phase 2（沙箱数据与 Milvus RAG）**：实现 8 张 PG ORM 模型、Milvus `ecom_kb_chunks`/`ecom_qa_memory` Schema 与 HNSW 索引、差异化切片与零真空双写同步、统一入库与知识检索 API，完成 6 家店铺实网初始化与双写验收（24 项离线单测 + 实网联调 + ruff 全通过）。
 - 完成 **Phase 3（智能客服核心、平台适配器与离线评测）及审查修复**：完成 5 项审查问题修复并清理生产库残留的 96 条 `eval_*` 测试会话。
 - 完成 **Phase 4 审查修复与 Phase 5（经营自动化接口、n8n/Dify 工作流模板与生产部署资产）**：修复 `search_products_hybrid` 解析 Milvus `metadata_json` 缺陷等 4 项问题；实现 `/api/v1/ops/daily-digest`（纯 Python 单遍余弦聚类 `>= 0.80` + `daily_metrics` 幂等落库 + Markdown 日报）、`/api/v1/ops/promote-qa`（人工回复去重回流 `ecom_qa_memory`）、`/api/v1/ops/alerts`；产出 4 个 n8n JSON 模板、Dify OpenAPI YAML 及 `deploy/` systemd 与独立 PG 备份脚本（50 项测试 + ruff 全通过）。
+
+### 2026-12-24
+- 接入云端 **MiniMax LLM (`MiniMax-M3.1-Flash`)** 与 **Langfuse 独立 Project (`ecom-copilot`)**，部署至生产机 `192.168.31.174:8100`，六大依赖（PG/Redis/Milvus/bge-m3/LLM/Langfuse）实网检测全绿。
+- 实现 **PDF / Word (`.docx`) / Markdown / TXT 多格式文档解析与上传入库**（保留 `file_name`、`file_ext`、`section` 及 PDF `page_no` / `page_count`），新增 `POST /api/v1/ingest/kb/file` 与 `scripts/ingest_files.py`。
+- 扩充东阳渠锦贸易有限公司企业级知识库 12 篇文档（`data/company_kb/`），累计 **20 篇 / 55,726 字 / 227 chunks** 同步入库生产 PG + Milvus，双域隔离（`GLOBAL` vs `INTERNAL`）实网测试通过（57 离线单测 + 5 实网集成测试全通，生产版本 `33245fd`）。
+- 制定 **Phase 6 闭环演示与实网验收方案**（`docs/PHASE6_PLAN.md` v1.1），规划 Web 演示台补齐、Agent 内部知识溯源、n8n 实网导入联调与 MiniMax 真 LLM 52 用例评测留档。
+- 完成 **P6-Step 1**：新增 `GET /api/v1/kb/documents` 文档清单接口、增强经营 Agent `search_company_knowledge` 透传 `file_name` / `section` / `page_no` 溯源信息、在 Web 演示台新增「5. 知识库与文件上传」Tab 及企业内部知识快捷提问（59 项离线单测 + `ruff` 全通过）。
+- 完成 **P6-Step 2**：生产机 UFW 放行 n8n Docker 网桥 (`172.20.0.0/16`) 访问 `8100/tcp`；升级 4 条 n8n 模板适配 n8n `2.25.7`（移除受限 `$env` 引用、升级 IF v2.2 语法、补充 `manualTrigger` 与 `01` 空批次防御、默认禁用未配置的外部通知 Webhook 节点并固化幂等 ID）；在生产机 `http://192.168.31.174:8888` 导入并实网执行通过全部 4 条工作流（`03` 经营日报实测完成 `bge-m3` 聚类 + `MiniMax-M3.1-Flash` 痛点总结，`04` 拉出 4 断货/2 滞销/2 高退货/1 待处理工单），保持 `active: false` 待按需开启定时。

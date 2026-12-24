@@ -1,6 +1,15 @@
 {
+  "id": "ecomWorkflow01Ingest",
   "name": "01_ecom_data_ingestion_dual_write",
   "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-ingest-trigger",
+      "name": "手动触发测试",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 140]
+    },
     {
       "parameters": {
         "httpMethod": "POST",
@@ -12,12 +21,43 @@
       "name": "Webhook: 接收商品入库批次",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
-      "position": [240, 300]
+      "position": [220, 320],
+      "webhookId": "ecom-ingest-products"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-has-items",
+              "leftValue": "={{ ($json.body?.items || $json.items || []).length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-has-items",
+      "name": "IF: 批次包含商品数据?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [460, 240]
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ $env.ECOM_API_BASE || 'http://192.168.31.174:8100' }}/api/v1/ingest/products",
+        "url": "http://192.168.31.174:8100/api/v1/ingest/products",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ items: $json.body?.items || $json.items || [], sync_kb: true, force_sync: false }) }}",
@@ -29,30 +69,42 @@
       "name": "HTTP: 双写 PG + Milvus",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [480, 300]
+      "position": [720, 180]
     },
     {
       "parameters": {
         "conditions": {
-          "number": [
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
             {
-              "value1": "={{ $json.failed || 0 }}",
-              "operation": "larger",
-              "value2": 0
+              "id": "cond-ingest-failed",
+              "leftValue": "={{ $json.failed || 0 }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
             }
-          ]
-        }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
       },
       "id": "if-ingest-failed",
       "name": "IF: 存在同步失败?",
       "type": "n8n-nodes-base.if",
-      "typeVersion": 2,
-      "position": [720, 300]
+      "typeVersion": 2.2,
+      "position": [980, 180]
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ $env.NOTIFY_WEBHOOK_URL || 'https://example.com/webhook/ecom-alert' }}",
+        "url": "https://open.feishu.cn/open-apis/bot/v2/hook/REPLACE_WITH_YOUR_WEBHOOK",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ msgtype: 'markdown', markdown: { content: '### 数据入库同步告警\\n- 成功入库: ' + $json.upserted + '\\n- Milvus 同步: ' + $json.kb_synced + '\\n- 失败条数: **' + $json.failed + '**' } }) }}",
@@ -62,11 +114,35 @@
       "name": "Webhook: 推送入库失败告警",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [980, 220]
+      "position": [1240, 120],
+      "disabled": true,
+      "notes": "配置飞书/企微 Webhook URL 后启用本节点"
     }
   ],
   "connections": {
+    "手动触发测试": {
+      "main": [
+        [
+          {
+            "node": "IF: 批次包含商品数据?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Webhook: 接收商品入库批次": {
+      "main": [
+        [
+          {
+            "node": "IF: 批次包含商品数据?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF: 批次包含商品数据?": {
       "main": [
         [
           {
@@ -74,7 +150,8 @@
             "type": "main",
             "index": 0
           }
-        ]
+        ],
+        []
       ]
     },
     "HTTP: 双写 PG + Milvus": {
@@ -104,10 +181,5 @@
   "active": false,
   "settings": {
     "executionOrder": "v1"
-  },
-  "tags": [
-    {
-      "name": "ecom-copilot"
-    }
-  ]
+  }
 }

@@ -250,6 +250,7 @@
     <button class="tab-btn" data-tab="tickets">2. 转人工工单闭环</button>
     <button class="tab-btn" data-tab="agent">3. 经营总控 Agent</button>
     <button class="tab-btn" data-tab="metrics">4. 指标与 6 店看板</button>
+    <button class="tab-btn" data-tab="kb">5. 知识库与文件上传</button>
   </nav>
 
   <main>
@@ -337,6 +338,12 @@
             <button class="btn-ghost agent-preset" data-msg="汇总近 7 天客服自动回复率、闭环率和 Top 拒答原因">客服质量汇总</button>
             <button class="btn-ghost agent-preset" data-msg="语义搜索防风防水的冲锋衣商品">语义搜商品</button>
           </div>
+          <label>企业内部知识提问（Milvus INTERNAL/GLOBAL）</label>
+          <div class="preset-list">
+            <button class="btn-ghost agent-preset" data-msg="员工差旅住宿报销标准和财务审批流程是什么？请标注出处">差旅报销与审批</button>
+            <button class="btn-ghost agent-preset" data-msg="2024 年双十二大促复盘的核心教训和 2025 年改进动作有哪些？">双十二大促复盘</button>
+            <button class="btn-ghost agent-preset" data-msg="公司里林致远、周明轩和王志强分别是什么岗位、负责什么？">核心人员职责</button>
+          </div>
         </div>
         <div class="card">
           <h2>运营对话与 Tool Calling 轨迹</h2>
@@ -385,6 +392,117 @@
         <div id="deps-box" class="preset-list"></div>
       </div>
     </section>
+
+    <!-- Tab 5: Knowledge Base & File Upload -->
+    <section id="tab-kb" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>上传文档入库（PG + Milvus）</h2>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">
+            支持 PDF（保留页码）、Word (.docx)、Markdown、TXT，单文件上限 20 MB。
+          </div>
+          <label>选择文件</label>
+          <input id="kb-file" type="file" accept=".pdf,.docx,.md,.markdown,.txt" />
+          <label>归属域（shop_id）</label>
+          <select id="kb-upload-shop">
+            <option value="INTERNAL">INTERNAL · 企业内部知识（仅运营 Agent 可查）</option>
+            <option value="GLOBAL">GLOBAL · 公开公司信息（全店买家可查）</option>
+            <option value="ks_apparel_01">ks_apparel_01 · 星辰潮流男装旗舰店</option>
+            <option value="ks_apparel_02">ks_apparel_02 · 轻奢女装甄选馆</option>
+            <option value="ks_general_01">ks_general_01 · 居家好物百货铺</option>
+            <option value="dy_apparel_01">dy_apparel_01 · 森系休闲服饰专营店</option>
+            <option value="dy_apparel_02">dy_apparel_02 · 跃动户外运动精选</option>
+            <option value="dy_general_01">dy_general_01 · 极简收纳生活馆</option>
+          </select>
+          <label>文档类型（doc_type）</label>
+          <select id="kb-upload-type">
+            <option value="company_policy">company_policy · 规章制度 / SOP</option>
+            <option value="campaign_plan">campaign_plan · 活动方案 / 大促复盘</option>
+            <option value="staff_directory">staff_directory · 组织架构 / 岗位人员</option>
+            <option value="company_profile">company_profile · 公司概况 / 招商介绍</option>
+            <option value="faq">faq · 店铺常见问答</option>
+            <option value="policy">policy · 售后规则</option>
+            <option value="logistics">logistics · 物流规则</option>
+            <option value="product">product · 商品卖点/尺码</option>
+          </select>
+          <label>自定义标题（可选，默认取文件名）</label>
+          <input id="kb-upload-title" placeholder="留空自动使用文件名" />
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;margin-top:12px;">
+            <input id="kb-upload-force" type="checkbox" style="width:auto;" />
+            <span>强制重新切片与向量化（force_sync）</span>
+          </label>
+          <div style="margin-top:12px;">
+            <button class="btn" id="kb-upload-btn" style="width:100%;">上传并同步至 Milvus</button>
+          </div>
+          <div id="kb-upload-result" style="margin-top:12px;font-size:12px;"></div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="card">
+            <h2>分域语义检索调试（Milvus）</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <select id="kb-search-shop" style="width:220px;">
+                <option value="INTERNAL">INTERNAL（内部 + GLOBAL）</option>
+                <option value="GLOBAL">仅 GLOBAL（公开公司信息）</option>
+                <option value="ks_apparel_01">ks_apparel_01（店铺 + GLOBAL）</option>
+                <option value="ks_apparel_02">ks_apparel_02（店铺 + GLOBAL）</option>
+                <option value="ks_general_01">ks_general_01（店铺 + GLOBAL）</option>
+                <option value="dy_apparel_01">dy_apparel_01（店铺 + GLOBAL）</option>
+                <option value="dy_apparel_02">dy_apparel_02（店铺 + GLOBAL）</option>
+                <option value="dy_general_01">dy_general_01（店铺 + GLOBAL）</option>
+              </select>
+              <select id="kb-search-topk" style="width:96px;">
+                <option value="3">Top 3</option>
+                <option value="5" selected>Top 5</option>
+                <option value="8">Top 8</option>
+              </select>
+              <input id="kb-search-query" style="flex:1;min-width:180px;" placeholder="输入检索问题，如：财务报销审批流、年假天数、380g卫衣尺码..." />
+              <button class="btn" id="kb-search-btn">检索</button>
+            </div>
+            <div id="kb-search-results" style="font-size:12px;color:var(--muted);">输入问题后点击「检索」，可实时查看 Milvus 命中得分与来源页码/章节。</div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+              <div>
+                <h2 style="margin:0;display:inline-block;margin-right:8px;">已入库文档清单</h2>
+                <span id="kb-docs-summary" class="badge info">加载中...</span>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <select id="kb-filter-shop" style="width:160px;">
+                  <option value="">全部域</option>
+                  <option value="INTERNAL">INTERNAL（内部）</option>
+                  <option value="GLOBAL">GLOBAL（公开）</option>
+                  <option value="ks_apparel_01">ks_apparel_01</option>
+                  <option value="ks_apparel_02">ks_apparel_02</option>
+                  <option value="ks_general_01">ks_general_01</option>
+                  <option value="dy_apparel_01">dy_apparel_01</option>
+                  <option value="dy_apparel_02">dy_apparel_02</option>
+                  <option value="dy_general_01">dy_general_01</option>
+                </select>
+                <button class="btn-ghost" id="kb-docs-refresh">刷新</button>
+              </div>
+            </div>
+            <div style="overflow-x:auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>标题 / 文档 ID</th>
+                    <th>域</th>
+                    <th>类型</th>
+                    <th>来源</th>
+                    <th>Chunks</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="kb-docs-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <script>
@@ -397,6 +515,7 @@
         document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
         if (btn.dataset.tab === 'tickets') loadTickets();
         if (btn.dataset.tab === 'metrics') loadMetrics();
+        if (btn.dataset.tab === 'kb') loadKBDocuments();
       });
     });
 
@@ -610,6 +729,170 @@
       }
     }
     document.getElementById('metrics-refresh').addEventListener('click', loadMetrics);
+
+    // Tab 5: Knowledge Base & File Upload
+    document.getElementById('kb-upload-shop').addEventListener('change', (e) => {
+      const v = e.target.value;
+      const typeSel = document.getElementById('kb-upload-type');
+      if (v === 'INTERNAL') typeSel.value = 'company_policy';
+      else if (v === 'GLOBAL') typeSel.value = 'company_profile';
+      else typeSel.value = 'faq';
+    });
+
+    async function uploadKBFile() {
+      const fileInput = document.getElementById('kb-file');
+      const resultBox = document.getElementById('kb-upload-result');
+      const btn = document.getElementById('kb-upload-btn');
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) {
+        resultBox.innerHTML = '<span class="badge warn">请先选择要上传的文件</span>';
+        return;
+      }
+      if (file.size > 20 * 1024 * 1024) {
+        resultBox.innerHTML = '<span class="badge danger">文件超过 20 MB 上限</span>';
+        return;
+      }
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('shop_id', document.getElementById('kb-upload-shop').value);
+      fd.append('doc_type', document.getElementById('kb-upload-type').value);
+      const title = document.getElementById('kb-upload-title').value.trim();
+      if (title) fd.append('title', title);
+      fd.append('force_sync', document.getElementById('kb-upload-force').checked ? 'true' : 'false');
+
+      btn.disabled = true;
+      btn.textContent = '解析并同步向量中...';
+      resultBox.innerHTML = '<span class="badge info">正在解析文件并写入 PG + Milvus...</span>';
+      try {
+        const res = await fetch('/api/v1/ingest/kb/file', { method: 'POST', body: fd });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.detail || JSON.stringify(d));
+        const ok = d.status === 'synced' || d.status === 'skipped';
+        resultBox.innerHTML = `
+          <div class="ticket-item" style="margin:0;">
+            <div><span class="badge ${ok ? 'ok' : 'danger'}">${escapeHtml(d.status)}</span> <strong>${escapeHtml(d.title || d.file_name)}</strong></div>
+            <div class="meta-row">
+              <span class="badge info">doc_id: ${escapeHtml(d.doc_id)}</span>
+              <span class="badge purple">字符: ${escapeHtml(d.char_count)}</span>
+              <span class="badge purple">chunks: ${escapeHtml(d.chunk_count)}</span>
+              ${d.page_count ? `<span class="badge ok">页数: ${escapeHtml(d.page_count)}</span>` : ''}
+            </div>
+          </div>`;
+        fileInput.value = '';
+        document.getElementById('kb-upload-title').value = '';
+        loadKBDocuments();
+      } catch (err) {
+        resultBox.innerHTML = `<span class="badge danger">上传失败: ${escapeHtml(err.message)}</span>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '上传并同步至 Milvus';
+      }
+    }
+    document.getElementById('kb-upload-btn').addEventListener('click', uploadKBFile);
+
+    async function searchKB() {
+      const query = document.getElementById('kb-search-query').value.trim();
+      const box = document.getElementById('kb-search-results');
+      if (!query) return;
+      const shopVal = document.getElementById('kb-search-shop').value;
+      const topK = parseInt(document.getElementById('kb-search-topk').value, 10) || 5;
+      box.innerHTML = '<span class="badge info">正在向量检索...</span>';
+      try {
+        const res = await fetch('/api/v1/kb/search', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            query,
+            shop_id: shopVal,
+            top_k: topK,
+            include_global: true,
+            include_qa_memory: false,
+          }),
+        });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.detail || JSON.stringify(d));
+        const hits = d.kb_hits || [];
+        if (!hits.length) {
+          box.innerHTML = '<div style="color:var(--muted);">未命中相关切片。</div>';
+          return;
+        }
+        box.innerHTML = `<div style="margin-bottom:8px;color:var(--muted);">命中 ${hits.length} 条 · 最高分 <strong>${Number(d.kb_top_score || 0).toFixed(4)}</strong> · 耗时 ${d.latency_ms}ms</div>` + hits.map(h => {
+          let meta = {};
+          try { meta = typeof h.metadata_json === 'string' ? JSON.parse(h.metadata_json || '{}') : (h.metadata_json || {}); } catch {}
+          return `
+            <div class="ticket-item">
+              <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <strong>${escapeHtml(h.title || h.doc_id)}</strong>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <span class="badge ok">score: ${Number(h.score || 0).toFixed(4)}</span>
+                  <span class="badge info">${escapeHtml(h.shop_id)}</span>
+                  <span class="badge purple">${escapeHtml(h.doc_type)}</span>
+                  ${meta.file_name ? `<span class="badge warn">${escapeHtml(meta.file_name)}</span>` : ''}
+                  ${meta.page_no ? `<span class="badge warn">第 ${escapeHtml(meta.page_no)} 页</span>` : ''}
+                  ${meta.section ? `<span class="badge info">${escapeHtml(meta.section)}</span>` : ''}
+                </div>
+              </div>
+              <div style="margin-top:6px;color:var(--text);white-space:pre-wrap;">${escapeHtml(h.content)}</div>
+            </div>`;
+        }).join('');
+      } catch (err) {
+        box.innerHTML = `<span class="badge danger">检索失败: ${escapeHtml(err.message)}</span>`;
+      }
+    }
+    document.getElementById('kb-search-btn').addEventListener('click', searchKB);
+    document.getElementById('kb-search-query').addEventListener('keydown', (e) => { if (e.key === 'Enter') searchKB(); });
+
+    async function loadKBDocuments() {
+      const tbody = document.getElementById('kb-docs-tbody');
+      const summary = document.getElementById('kb-docs-summary');
+      const shop = document.getElementById('kb-filter-shop').value;
+      const url = '/api/v1/kb/documents?limit=100' + (shop ? `&shop_id=${encodeURIComponent(shop)}` : '');
+      try {
+        const res = await fetch(url);
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.detail || JSON.stringify(d));
+        summary.textContent = `共 ${d.total} 篇 / ${d.total_chunks} chunks`;
+        const items = d.items || [];
+        if (!items.length) {
+          tbody.innerHTML = '<tr><td colspan="7" style="color:var(--muted);">暂无文档</td></tr>';
+          return;
+        }
+        tbody.innerHTML = items.map(doc => `
+          <tr>
+            <td>
+              <div><strong>${escapeHtml(doc.title)}</strong></div>
+              <div style="font-size:11px;color:var(--muted);"><code>${escapeHtml(doc.doc_id)}</code></div>
+            </td>
+            <td><span class="badge ${doc.shop_id === 'INTERNAL' ? 'purple' : (doc.shop_id === 'GLOBAL' ? 'ok' : 'info')}">${escapeHtml(doc.shop_id)}</span></td>
+            <td><code>${escapeHtml(doc.doc_type)}</code></td>
+            <td style="font-size:12px;color:var(--muted);">${escapeHtml(doc.source_ref || '-')}</td>
+            <td>${doc.chunk_count}</td>
+            <td><span class="badge ${doc.sync_status === 'synced' ? 'ok' : 'warn'}">${escapeHtml(doc.sync_status)}</span></td>
+            <td><button class="btn-ghost kb-del-btn" data-doc-id="${escapeHtml(doc.doc_id)}" data-doc-title="${escapeHtml(doc.title)}">删除</button></td>
+          </tr>`).join('');
+      } catch (err) {
+        summary.textContent = '加载失败';
+        tbody.innerHTML = `<tr><td colspan="7"><span class="badge danger">加载失败: ${escapeHtml(err.message)}</span></td></tr>`;
+      }
+    }
+    document.getElementById('kb-docs-tbody').addEventListener('click', (e) => {
+      const btn = e.target.closest('.kb-del-btn');
+      if (!btn) return;
+      deleteKBDoc(btn.dataset.docId, btn.dataset.docTitle);
+    });
+    async function deleteKBDoc(docId, title) {
+      if (!confirm(`确认从 PG 与 Milvus 删除文档「${title}」(${docId})？`)) return;
+      try {
+        const res = await fetch(`/api/v1/kb/${encodeURIComponent(docId)}`, { method: 'DELETE' });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.detail || JSON.stringify(d));
+        loadKBDocuments();
+      } catch (err) {
+        alert('删除失败: ' + err.message);
+      }
+    };
+    document.getElementById('kb-docs-refresh').addEventListener('click', loadKBDocuments);
+    document.getElementById('kb-filter-shop').addEventListener('change', loadKBDocuments);
 
     function escapeHtml(s) {
       return String(s ?? '')

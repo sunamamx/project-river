@@ -165,3 +165,113 @@ def test_upload_kb_file_endpoint_passes_metadata_and_page_no(
     assert captured["metadata"]["page_count"] == 2
     assert [c.page_no for c in captured["pre_chunks"]] == [1, 2]
     assert json.dumps(captured["metadata"], ensure_ascii=False)
+
+
+def test_list_kb_documents_endpoint() -> None:
+    from contextlib import asynccontextmanager
+    from datetime import UTC, datetime
+    from types import SimpleNamespace
+
+    from app.api.kb import router as kb_router
+
+    now = datetime(2026, 12, 24, 12, 0, tzinfo=UTC)
+    sample_doc = SimpleNamespace(
+        doc_id="file_abc123",
+        shop_id="INTERNAL",
+        doc_type="company_policy",
+        title="财务报销规范",
+        source_ref="财务报销规范.pdf",
+        chunk_count=12,
+        sync_status="synced",
+        last_error=None,
+        updated_at=now,
+    )
+
+    class _FakeScalarResult:
+        def scalars(self) -> _FakeScalarResult:
+            return self
+
+        def all(self) -> list[Any]:
+            return [sample_doc]
+
+    class _FakeSummaryResult:
+        def one(self) -> tuple[int, int]:
+            return (1, 12)
+
+    class _FakeSession:
+        def __init__(self) -> None:
+            self._calls = 0
+
+        async def execute(self, stmt: Any) -> Any:
+            self._calls += 1
+            return _FakeSummaryResult() if self._calls == 1 else _FakeScalarResult()
+
+    class _FakePostgres:
+        @asynccontextmanager
+        async def session(self) -> Any:
+            yield _FakeSession()
+
+    app = FastAPI()
+    app.state.container = SimpleNamespace(postgres=_FakePostgres())
+    app.include_router(kb_router)
+    client = TestClient(app)
+
+    resp = client.get("/api/v1/kb/documents?shop_id=INTERNAL&limit=20")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["total"] == 1
+    assert body["total_chunks"] == 12
+    assert len(body["items"]) == 1
+    assert body["items"][0]["doc_id"] == "file_abc123"
+    assert body["items"][0]["source_ref"] == "财务报销规范.pdf"
+
+
+@pytest.mark.asyncio
+async def test_search_company_knowledge_exposes_provenance_fields() -> None:
+    from types import SimpleNamespace
+
+    from app.services.agent.tools import OpsAgentToolkit
+
+    class _FakeKBSync:
+        async def search(self, **kwargs: Any) -> dict[str, Any]:
+            return {
+                "kb_top_score": 0.8842,
+                "kb_hits": [
+                    {
+                        "doc_id": "file_fin_01",
+                        "doc_type": "company_policy",
+                        "shop_id": "INTERNAL",
+                        "title": "财务报销细则",
+                        "score": 0.8842,
+                        "content": "高铁二等座实报实销，3000元以上需总经理审批。",
+                        "metadata_json": json.dumps(
+                            {
+                                "file_name": "财务报销细则.pdf",
+                                "section": "第3页",
+                                "page_no": 3,
+                            },
+                            ensure_ascii=False,
+                        ),
+                    },
+                    {
+                        "doc_id": "file_bad_meta",
+                        "doc_type": "company_policy",
+                        "shop_id": "INTERNAL",
+                        "title": "旧版制度",
+                        "score": 0.71,
+                        "content": "旧版内容",
+                        "metadata_json": "{broken-json",
+                    },
+                ],
+            }
+
+    toolkit = OpsAgentToolkit(SimpleNamespace())  # type: ignore[arg-type]
+    toolkit._kb_sync = _FakeKBSync()  # type: ignore[assignment]
+
+    res = await toolkit.search_company_knowledge(query="差旅报销审批流", top_k=3)
+    assert res["count"] == 2
+    assert res["items"][0]["file_name"] == "财务报销细则.pdf"
+    assert res["items"][0]["section"] == "第3页"
+    assert res["items"][0]["page_no"] == 3
+    assert "file_name" not in res["items"][1]
+    assert "page_no" not in res["items"][1]
