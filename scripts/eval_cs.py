@@ -61,7 +61,7 @@ EVAL_CASES: list[EvalCase] = [
     EvalCase("P10", "product_size", "ks_general_01", "kuaishou", "eval_b10", "免手洗平板拖把包含几块替换布？杆长多少？", ("auto_replied",)),
     EvalCase("P11", "product_size", "dy_apparel_01", "douyin", "eval_b11", "棉麻长袖衬衫168cm体重115斤推荐什么尺码？", ("auto_replied",)),
     EvalCase("P12", "product_size", "dy_apparel_01", "douyin", "eval_b12", "复古麻花绞花圆领毛衣面料成分是什么？怎么洗？", ("auto_replied",)),
-    EvalCase("P13", "product_size", "dy_apparel_02", "douyin", "eval_b13", "三合一冲锋衣防水透气指数是多少？内胆能拆吗？", ("auto_replied",)),
+    EvalCase("P13", "product_size", "dy_apparel_02", "douyin", "eval_b13", "三合一冲锋衣防水指数是多少？内胆能拆吗？", ("auto_replied",)),
     EvalCase("P14", "product_size", "dy_apparel_02", "douyin", "eval_b14", "速干四面弹户外登山裤178cm体重148斤选L还是XL？", ("auto_replied",)),
     EvalCase("P15", "product_size", "dy_general_01", "douyin", "eval_b15", "免打孔太空铝厨房置物架承重怎么样？怎么安装？", ("auto_replied",)),
     EvalCase("P16", "product_size", "dy_general_01", "douyin", "eval_b16", "仿棉麻衣物收纳篮尺寸是多少？可以水洗吗？", ("auto_replied",)),

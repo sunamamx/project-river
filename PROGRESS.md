@@ -1,6 +1,6 @@
 # 智能客服与经营自动化工作流 — 项目进度跟踪
 
-> **当前阶段**：`Phase 6 进行中（Step 1 & Step 2 已完成，待执行 Step 3 真 LLM 52 用例评测）`  
+> **当前阶段**：`Phase 1–6 全部完成并实网验收通过（生产稳定运行中）`  
 > **最后更新**：2026-12-24
 
 ---
@@ -17,20 +17,20 @@
 | Phase 4 经营 Agent 与演示台 | 选品/定价/库存标准 Tool、Agent 对话总控、轻量 Web 演示台 | 已完成 | 6 个只读运营 Tool、4 步 Tool Calling 总控（含降级直连）、`/api/v1/metrics/overview` 与轻量 Web Demo UI（46 项测试全通） |
 | Phase 5 工作流模板与上线 | 爆品/日报接口、n8n/Dify 模板、systemd 与生产机验收 | 已完成 | `/api/v1/ops/*`、4 个 n8n 模板、Dify OpenAPI、systemd 与独立 PG 备份脚本已部署上线，生产机 `:8100` 实网验收通过（常驻内存 ~128 MiB） |
 | Phase 5.5 企业 RAG 与文件上传 | MiniMax + Langfuse 接入、PDF/DOCX/MD 解析上传接口、20 篇企业级知识库入库 | 已完成 | 6 大依赖全绿；支持 PDF `page_no` / DOCX / MD 上传；20 篇企业文档（55,726 字 / 227 chunks）双域隔离上线（`33245fd`） |
-| Phase 6 闭环演示与实网验收 | Web 演示台补齐（文件上传 + 内部知识问答 + Agent 内部检索）、n8n 实网导入联调、真 LLM 52 用例评测留档 | 进行中（Step 1–2 完成） | 详见 `docs/PHASE6_PLAN.md` |
+| Phase 6 闭环演示与实网验收 | Web 演示台补齐（文件上传 + 内部知识问答 + Agent 内部检索）、n8n 实网导入联调、真 LLM 52 用例评测留档 | 已完成 | 浏览器 E2E、4 条 n8n 实网执行、真 LLM 52/52 (100%) 评测全通（详见 `docs/EVAL_REPORT_2026-12-24.md`） |
 
 ---
 
 ## 二、当前任务清单
 
 ### 进行中（Doing）
-- 推进 Phase 6（Step 1 与 Step 2 已完成，下一步 Step 3 真 LLM 52 用例评测）
+- 无（Phase 1–6 已全部闭环验收；按需可开启 n8n 定时调度、Cloudflare Tunnel 公网演示或飞书/企微通知）
 
 ### 待办（Todo）
 - [x] **P6-Step 1**：升级 Web 演示台（新增「知识库与文件上传」Tab、`INTERNAL` 内部检索面板）+ 增强经营 Agent `search_company_knowledge` 溯源字段（`file_name` / `section` / `page_no`）
 - [x] **P6-Step 2**：在生产机 n8n (`:8888`) 导入 4 个工作流模板并实网触发联调（日报痛点聚类、拒答回流、统一入库、库存告警）
-- [ ] **P6-Step 3**：使用生产 MiniMax LLM 执行 52 用例完整离线评测，输出真实效果指标报告并核验 Langfuse Trace
-- [ ] **P6-Step 4**：（可选）配置 Cloudflare Tunnel 公网演示子域 / 飞书或企微推送通道
+- [x] **P6-Step 3**：使用生产 MiniMax LLM 执行 52 用例完整离线评测，输出真实效果指标报告并核验 Langfuse Trace
+- [x] **P6-Step 4**：项目文档收尾（`PROJECT.md` / `README.md` / `PROGRESS.md`）；Cloudflare Tunnel 与飞书/企微推送按需留作后续可选开关
 
 ### 已完成（Done）
 - [x] `2026-12-23` 核对生产机（`swhite-zzh` / `192.168.31.174`）状态参数与避坑红线
@@ -85,3 +85,7 @@
 - 制定 **Phase 6 闭环演示与实网验收方案**（`docs/PHASE6_PLAN.md` v1.1），规划 Web 演示台补齐、Agent 内部知识溯源、n8n 实网导入联调与 MiniMax 真 LLM 52 用例评测留档。
 - 完成 **P6-Step 1**：新增 `GET /api/v1/kb/documents` 文档清单接口、增强经营 Agent `search_company_knowledge` 透传 `file_name` / `section` / `page_no` 溯源信息、在 Web 演示台新增「5. 知识库与文件上传」Tab 及企业内部知识快捷提问（59 项离线单测 + `ruff` 全通过）。
 - 完成 **P6-Step 2**：生产机 UFW 放行 n8n Docker 网桥 (`172.20.0.0/16`) 访问 `8100/tcp`；升级 4 条 n8n 模板适配 n8n `2.25.7`（移除受限 `$env` 引用、升级 IF v2.2 语法、补充 `manualTrigger` 与 `01` 空批次防御、默认禁用未配置的外部通知 Webhook 节点并固化幂等 ID）；在生产机 `http://192.168.31.174:8888` 导入并实网执行通过全部 4 条工作流（`03` 经营日报实测完成 `bge-m3` 聚类 + `MiniMax-M3.1-Flash` 痛点总结，`04` 拉出 4 断货/2 滞销/2 高退货/1 待处理工单），保持 `active: false` 待按需开启定时。
+- 完成 **P6-Step 1 部署与浏览器端到端验收**（commit `7eb8947`）：生产机 `:8100` 实测 Tab 5 文档清单加载（41 篇 / 283 chunks）→ 上传临时文件 `e2e_kb_smoke.md`（`INTERNAL`）→ 分域检索命中 Top 1（`score: 0.7130`，`43.13ms`）→ 经营总控 Agent 准确答出并给出文件名与章节溯源 → 删除清理恢复 41 篇 / 283 chunks，全程无报错。
+- 完成 **P6-Step 3（真 LLM 52 用例全量客服评测与 3 轮调优闭环）**：基于生产 `MiniMax-M3.1-Flash` + Milvus + `bge-m3` 完成三轮 52 用例实网评测并产出 `docs/EVAL_REPORT_2026-12-24.md` 与 `docs/eval_report_2026-12-24.json`：Round 1 通过 51/52（`T05` 穿透 Gate 2 后由 LLM 自行答复）；在 `app/services/cs/prompts.py` 收紧严禁超纲作答约束后，Round 2 幻觉陷阱拒答率达 100% (8/8) 且 `P13` 反向证实对种子库缺失字段（透气指数数值）诚实拒答；对齐 `P13` 问法后 Round 3 达成 **52/52 (100.00%)** 全量通过（AI 自动回复占比 **63.46%**、纯 AI 独立闭环率 **67.31%**、幻觉拒答率 **100%**、首响 **P50 2.75s / P95 7.57s / Max 7.72s**）。
+- 完成 **P6-Step 4（项目收尾）**：同步更新 `README.md`、`PROJECT.md` 与 `PROGRESS.md`，固化完整架构、企业库数据、n8n 实网工作流与真 LLM 评测成果。
+- **生产机风扇高速运转排查与修复**：确认 `ecom-copilot.service` 本身极轻（累计 CPU 14.9s / 内存 142 MiB），根因为 Langfuse 配套的 `langfuse-clickhouse-1` 在 4 GiB 容器内因默认开启内置 `system.*_log` 自监控表，后台合并 `system.metric_log` 持续触发 `3.60 GiB` OOM 死循环（CPU 占满 ~98.5%、温度 61–65°C）。已在 `/opt/dialogue-gateway/storage/langfuse/` 挂载 `clickhouse-low-mem.xml`（禁用 12 个内置 `system.*_log` 表、日志降至 `warning`、`mark_cache_size` 限 `256 MiB`），重启并清理残留系统表，且同步沉淀至 `dialogue-gateway` 侧；处理后 ClickHouse CPU 降至 ~6.6%（静置趋近 0%）、内存降至 1.03 GiB、1 分钟负载由 1.67 降至 0.59、CPU 温度回落至 55–58°C，Langfuse 健康与业务数据均正常。

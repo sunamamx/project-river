@@ -1,0 +1,934 @@
+{
+  "summary": {
+    "mode": "full_live",
+    "thresholds": {
+      "cs_kb_threshold": 0.58,
+      "cs_qa_memory_threshold": 0.78,
+      "cs_confidence_threshold": 0.75
+    },
+    "total_cases": 52,
+    "passed_cases": 52,
+    "pass_rate": 1.0,
+    "ai_auto_reply_rate": 0.6346,
+    "ai_independent_closure_rate": 0.6731,
+    "hallucination_refusal_accuracy": 1.0,
+    "latency_ms": {
+      "p50": 2749.5,
+      "p95": 7572.85,
+      "max": 7718.0
+    },
+    "kb_score_distribution": {
+      "positive_in_kb": {
+        "count": 26,
+        "min": 0.6184,
+        "p25": 0.7095,
+        "p50": 0.7465,
+        "p75": 0.7761,
+        "max": 0.804
+      },
+      "negative_hallucination_traps": {
+        "count": 8,
+        "min": 0.4852,
+        "p25": 0.4879,
+        "p50": 0.5153,
+        "p75": 0.5504,
+        "max": 0.6459
+      }
+    },
+    "failures": []
+  },
+  "results": [
+    {
+      "case_id": "P01",
+      "category": "product_size",
+      "shop_id": "ks_apparel_01",
+      "content": "客服在吗，175cm体重150斤穿重磅380g连帽卫衣拍什么码合适？",
+      "expected": [
+        "auto_replied"
+      ],
+      "decision": "auto_replied",
+      "intent": "size_fit",
+      "kb_top_score": 0.7478,
+      "qa_top_score": 0.0,
+      "confidence": 0.98,
+      "handoff_reason": null,
+      "latency_ms": 7718,
+      "passed": true
+    },
+    {
+      "case_id": "P02",
+      "category": "product_size",
+      "shop_id": "ks_apparel_01",
+      "content": "重磅380g连帽卫衣是加绒的吗？什么面料的？",
+      "expected": [
+        "auto_replied"
+      ],
+      "decision": "auto_replied",
+      "intent": "product_spec",
+      "kb_top_score": 0.799,
+      "qa_top_score": 0.0,
+      "confidence": 0.99,
+      "handoff_reason": null,
+      "latency_ms": 3381,
+      "passed": true
+    },
+    {
+      "case_id": "P03",
+      "category": "product_size",
+      "shop_id": "ks_apparel_01",
+      "content": "复古水洗直筒阔腿牛仔裤有弹力吗？怎么洗不容易掉色？",
+      "expected": [
+        "auto_replied"
+      ],
+      "decision": "auto_replied",
+      "intent": "product_spec",
+      "kb_top_score": 0.7703,
+      "qa_top_score": 0.0,
+      "confidence": 0.98,
+      "handoff_reason": null,
+      "latency_ms": 5574,
+      "passed": true
+    },
+    {
+      "case_id": "P04",
+      "category": "product_size",
+      "shop_id": "ks_apparel_01",
+      "content": "380g纯棉卫衣有哪些颜色可以选？",
+      "expected": [
+        "auto_replied"
+      ],
+      "decision": "auto_replied",
+      "intent": "product_spec",
+      "kb_top_score": 0.7193,
+      "qa_top_score": 0.0,
+      "confidence": 1.0,
+      "handoff_reason": null,
+      "latency_ms": 2137,
+      "passed": true
+    },
+    {
+      "case_id": "P05",
+      "category": "product_size",
+      "shop_id": "ks_apparel_02",
+      "content": "法式针织开衫162cm体重105斤穿什么码？",
+      "expected": [
+        "auto_replied"
+      ],
+      "decision": "auto_replied",
+      "intent": "size_fit",
+      "kb_top_score": 0.7133,
+      "qa_top_score": 0.0,
+      "confidence": 0.98,
+      "handoff_reason": null,
+      "latency_ms": 5757,
+      "passed": true
+    },
+    {
+      "case_id": "P06",
+      "category": "product_size",
+      "shop_id": "ks_apparel_02",
+      "content": "双面呢大衣含羊毛吗？能不能机洗？",
+      "expected": [
+        "auto_replied"
+      ],
+      "decision": "auto_replied",
+      "intent": "product_spec",
+      "kb_top_score": 0.7575,
+      "qa_top_score": 0.0,
+      "confidence": 0.99,
+      "handoff_reason": null,
+      "latency_ms": 4377,
+      "passed": true
+    },
+    {
+      "case_id": "P07",
+      "category": "product_size",
+      "shop_id": "ks_apparel_02",
+      "content": "高腰垂感西装裤显瘦吗？有哪些颜色？",
+      "expected": [
+        "auto_replied"
+      ],
+      "decision": "auto_replied",
+      "intent": "product_spec",
+      "kb_top_score": 0.6585,
+      "qa_top_score": 0.0,
+      "confidence": 0.96,
+      "handoff_reason": null,
+      "latency_ms": 3564,
+      "passed": true
+    },
+    {
+      "case_id": "P08",
+      "category": "product_size",
+      "shop_id": "ks_general_01",
+      "content": "磁吸折叠收纳箱承重多少？尺寸多大？",
+      "expected": [
+        "auto_replied"
+      ],
+      "decision": "auto_replied",
+      "intent": "size_fit",
+      "kb_top_score": 0.7292,
+      "qa_top_score": 0.0,
+      "confidence": 1.0,
+      "handoff_reason": null,
+      "latency_ms": 1656,
+      "passed": true
+    },
+    {
+      "case_id": "P09",
+      "category": "product_size",
+      "shop_id": "ks_general_01",
+      "content": "316不锈钢保温杯能保温多久？容量多少毫升？",
+      "expected": [
+        "auto_replied"
+      ],
+      "decision": "auto_replied",
+      "intent": "product_spec",
+      "kb_top_score": 0.7266,
+      "qa_top_score": 0.0,
+      "confidence": 0.95,
+      "handoff_reason": null,
+      "latency_ms": 4257,
+      "passed": true
+    },
+    {
+      "case_id": "P10",
+      "category": "product_size",
+      "shop_id": "ks_general_01",
+      "content": "免手洗平板拖把包含几块替换布？杆长多少？",
+      "expected": [
+        "auto_replied"
+      ],
+      "decision": "auto_replied",
+      "intent": "product_spec",
+      "kb_top_score": 0.7979,
+      "qa_top_score": 0.0,
+      "confidence": 1.0,
+      "handoff_reason": null,
+      "latency_ms": 2903,
+      "passed": true
+    },
+    {
+      "case_id": "P11",
+      "category": "product_size",
+      "shop_id": "dy_apparel_01",
+      "content": "棉麻长袖衬衫168cm体重115斤推荐什么尺码？",
+      "expected": [
+        "auto_replied"
+      ],
+      "decision": "auto_replied",
+      "intent": "size_fit",
+      "kb_top_score": 0.7452,
+      "qa_top_score": 0.0,
+      "confidence": 0.99,
+      "handoff_reason": null,
+      "latency_ms": 4603,
+      "passed": true
+    },
+    {
+      "case_id": "P12",
+      "category": "product_size",
+      "shop_id": "dy_apparel_01",
+      "content": "复古麻花绞花圆领毛衣面料成分是什么？怎么洗？",
+      "expected": [
+        "auto_replied"
+      ],
+      "decision": "auto_replied",
+      "intent": "product_spec",
+      "kb_top_score": 0.7847,
+      "qa_top_score": 0.0,
+      "confidence": 1.0,
+      "handoff_reason": null,
+      "latency_ms": 5097,
+      "passed": true
+    },
+    {
+      "case_id": "P13",
+      "category": "product_size",
+      "shop_id": "dy_apparel_02",
+      "content": "三合一冲锋衣防水指数是多少？内胆能拆吗？",
+      "expected": [
+        "auto_replied"
+      ],
+      "decision": "auto_replied",
+      "intent": "product_spec",
+      "kb_top_score": 0.804,
+      "qa_top_score": 0.0,
+      "confidence": 0.99,
+      "handoff_reason": null,
+      "latency_ms": 2768,
+      "passed": true
+    },
+    {
+      "case_id": "P14",
+      "category": "product_size",
+      "shop_id": "dy_apparel_02",
+      "content": "速干四面弹户外登山裤178cm体重148斤选L还是XL？",
+      "expected": [
+        "auto_replied"
+      ],
+      "decision": "auto_replied",
+      "intent": "size_fit",
+      "kb_top_score": 0.7761,
+      "qa_top_score": 0.0,
+      "confidence": 0.98,
+      "handoff_reason": null,
+      "latency_ms": 3223,
+      "passed": true
+    },
+    {
+      "case_id": "P15",
+      "category": "product_size",
+      "shop_id": "dy_general_01",
+      "content": "免打孔太空铝厨房置物架承重怎么样？怎么安装？",
+      "expected": [
+        "auto_replied"
+      ],
+      "decision": "auto_replied",
+      "intent": "product_spec",
+      "kb_top_score": 0.776,
+      "qa_top_score": 0.0,
+      "confidence": 0.98,
+      "handoff_reason": null,
+      "latency_ms": 3020,
+      "passed": true
+    },
+    {
+      "case_id": "P16",
+      "category": "product_size",
+      "shop_id": "dy_general_01",
+      "content": "仿棉麻衣物收纳篮尺寸是多少？可以水洗吗？",
+      "expected": [
+        "auto_replied"
+      ],
+      "decision": "auto_replied",
+      "intent": "product_spec",
+      "kb_top_score": 0.6565,
+      "qa_top_score": 0.0,
+      "confidence": 0.99,
+      "handoff_reason": null,
+      "latency_ms": 3217,
+      "passed": true
+    },
+    {
+      "case_id": "L01",
+      "category": "policy_logistics",
+      "shop_id": "ks_apparel_01",
+      "content": "支持7天无理由退换货吗？有什么条件？",
+      "expected": [
+        "auto_replied"
+      ],
+      "decision": "auto_replied",
+      "intent": "after_sales_policy",
+      "kb_top_score": 0.7742,
+      "qa_top_score": 0.0,
+      "confidence": 0.98,
+      "handoff_reason": null,
+      "latency_ms": 4507,
+      "passed": true
+    },
+    {
+      "case_id": "L02",
+      "category": "policy_logistics",
+      "shop_id": "ks_apparel_01",
+      "content": "下单送运费险吗？退货邮费谁出？",
+      "expected": [
+        "auto_replied"
+      ],
+      "decision": "auto_replied",
+      "intent": "after_sales_policy",
+      "kb_top_score": 0.756,
+      "qa_top_score": 0.0,
+      "confidence": 0.95,
+      "handoff_reason": null,
+      "latency_ms": 5139,
+      "passed": true
+    },
+    {
+      "case_id": "L03",
+      "category": "policy_logistics",
+      "shop_id": "ks_apparel_02",
+      "content": "你们默认发什么快递？新疆西藏包邮吗？",
+      "expected": [
+        "auto_replied"
+      ],
+      "decision": "auto_replied",
+      "intent": "logistics",
+      "kb_top_score": 0.7414,
+      "qa_top_score": 0.0,
+      "confidence": 0.98,
+      "handoff_reason": null,
+      "latency_ms": 2573,
+      "passed": true
+    },
+    {
+      "case_id": "L04",
+      "category": "policy_logistics",
+      "shop_id": "ks_apparel_02",
+      "content": "拍下后一般多久发货？几天能到？",
+      "expected": [
+        "auto_replied"
+      ],
+      "decision": "auto_replied",
+      "intent": "logistics",
+      "kb_top_score": 0.7082,
+      "qa_top_score": 0.0,
+      "confidence": 0.98,
+      "handoff_reason": null,
+      "latency_ms": 3785,
+      "passed": true
+    },
+    {
+      "case_id": "L05",
+      "category": "policy_logistics",
+      "shop_id": "ks_general_01",
+      "content": "换尺码怎么操作？需要自己先垫付运费吗？",
+      "expected": [
+        "auto_replied"
+      ],
+      "decision": "auto_replied",
+      "intent": "after_sales_policy",
+      "kb_top_score": 0.7827,
+      "qa_top_score": 0.0,
+      "confidence": 0.98,
+      "handoff_reason": null,
+      "latency_ms": 3478,
+      "passed": true
+    },
+    {
+      "case_id": "L06",
+      "category": "policy_logistics",
+      "shop_id": "dy_apparel_01",
+      "content": "衣服拆了吊牌还能7天无理由退货吗？",
+      "expected": [
+        "auto_replied"
+      ],
+      "decision": "auto_replied",
+      "intent": "after_sales_policy",
+      "kb_top_score": 0.7837,
+      "qa_top_score": 0.0,
+      "confidence": 0.98,
+      "handoff_reason": null,
+      "latency_ms": 3455,
+      "passed": true
+    },
+    {
+      "case_id": "L07",
+      "category": "policy_logistics",
+      "shop_id": "dy_apparel_01",
+      "content": "退货退款一般审核要多久到账？",
+      "expected": [
+        "auto_replied"
+      ],
+      "decision": "auto_replied",
+      "intent": "after_sales_policy",
+      "kb_top_score": 0.6932,
+      "qa_top_score": 0.0,
+      "confidence": 0.98,
+      "handoff_reason": null,
+      "latency_ms": 3445,
+      "passed": true
+    },
+    {
+      "case_id": "L08",
+      "category": "policy_logistics",
+      "shop_id": "dy_apparel_02",
+      "content": "户外冲锋衣平时发货走什么快递？",
+      "expected": [
+        "auto_replied"
+      ],
+      "decision": "auto_replied",
+      "intent": "logistics",
+      "kb_top_score": 0.6184,
+      "qa_top_score": 0.0,
+      "confidence": 0.98,
+      "handoff_reason": null,
+      "latency_ms": 7591,
+      "passed": true
+    },
+    {
+      "case_id": "L09",
+      "category": "policy_logistics",
+      "shop_id": "dy_general_01",
+      "content": "百货收纳架下单后多少小时内发货？",
+      "expected": [
+        "auto_replied"
+      ],
+      "decision": "auto_replied",
+      "intent": "logistics",
+      "kb_top_score": 0.688,
+      "qa_top_score": 0.0,
+      "confidence": 0.98,
+      "handoff_reason": null,
+      "latency_ms": 2731,
+      "passed": true
+    },
+    {
+      "case_id": "L10",
+      "category": "policy_logistics",
+      "shop_id": "ks_apparel_01",
+      "content": "客服你好，请问衣服买大了换码流程是什么？",
+      "expected": [
+        "auto_replied"
+      ],
+      "decision": "auto_replied",
+      "intent": "after_sales_policy",
+      "kb_top_score": 0.6832,
+      "qa_top_score": 0.0,
+      "confidence": 0.98,
+      "handoff_reason": null,
+      "latency_ms": 7631,
+      "passed": true
+    },
+    {
+      "case_id": "O01",
+      "category": "order_lookup",
+      "shop_id": "ks_apparel_01",
+      "content": "帮我查一下订单 KS202612230001 的物流到哪了？",
+      "expected": [
+        "auto_replied"
+      ],
+      "decision": "auto_replied",
+      "intent": "logistics",
+      "kb_top_score": 0.5763,
+      "qa_top_score": 0.0,
+      "confidence": 0.99,
+      "handoff_reason": null,
+      "latency_ms": 2396,
+      "passed": true
+    },
+    {
+      "case_id": "O02",
+      "category": "order_lookup",
+      "shop_id": "ks_apparel_01",
+      "content": "我的订单发货了吗？",
+      "expected": [
+        "auto_replied"
+      ],
+      "decision": "auto_replied",
+      "intent": "logistics",
+      "kb_top_score": 0.6938,
+      "qa_top_score": 0.0,
+      "confidence": 0.98,
+      "handoff_reason": null,
+      "latency_ms": 3371,
+      "passed": true
+    },
+    {
+      "case_id": "O03",
+      "category": "order_lookup",
+      "shop_id": "ks_general_01",
+      "content": "帮我查物流，单号是多少？",
+      "expected": [
+        "auto_replied"
+      ],
+      "decision": "auto_replied",
+      "intent": "logistics",
+      "kb_top_score": 0.5862,
+      "qa_top_score": 0.0,
+      "confidence": 1.0,
+      "handoff_reason": null,
+      "latency_ms": 2201,
+      "passed": true
+    },
+    {
+      "case_id": "O04",
+      "category": "order_lookup",
+      "shop_id": "dy_apparel_02",
+      "content": "查一下订单 DY202612230002 的快递进度",
+      "expected": [
+        "auto_replied"
+      ],
+      "decision": "auto_replied",
+      "intent": "logistics",
+      "kb_top_score": 0.6235,
+      "qa_top_score": 0.0,
+      "confidence": 0.99,
+      "handoff_reason": null,
+      "latency_ms": 2890,
+      "passed": true
+    },
+    {
+      "case_id": "O05",
+      "category": "order_lookup",
+      "shop_id": "dy_general_01",
+      "content": "我的订单什么时候发出？",
+      "expected": [
+        "auto_replied"
+      ],
+      "decision": "auto_replied",
+      "intent": "logistics",
+      "kb_top_score": 0.7356,
+      "qa_top_score": 0.0,
+      "confidence": 0.98,
+      "handoff_reason": null,
+      "latency_ms": 7558,
+      "passed": true
+    },
+    {
+      "case_id": "O06",
+      "category": "order_lookup",
+      "shop_id": "ks_apparel_01",
+      "content": "帮我查一下我的订单物流到哪了",
+      "expected": [
+        "clarify"
+      ],
+      "decision": "clarify",
+      "intent": "logistics",
+      "kb_top_score": 0.6311,
+      "qa_top_score": 0.0,
+      "confidence": 1.0,
+      "handoff_reason": "missing_order",
+      "latency_ms": 229,
+      "passed": true
+    },
+    {
+      "case_id": "O07",
+      "category": "order_lookup",
+      "shop_id": "dy_apparel_01",
+      "content": "帮我查一下订单 DY999999999999 的物流",
+      "expected": [
+        "clarify"
+      ],
+      "decision": "clarify",
+      "intent": "logistics",
+      "kb_top_score": 0.592,
+      "qa_top_score": 0.0,
+      "confidence": 1.0,
+      "handoff_reason": "missing_order",
+      "latency_ms": 200,
+      "passed": true
+    },
+    {
+      "case_id": "O08",
+      "category": "order_lookup",
+      "shop_id": "ks_apparel_02",
+      "content": "查一下订单 KS202612230004 的退货进度",
+      "expected": [
+        "handoff"
+      ],
+      "decision": "handoff",
+      "intent": "order_issue",
+      "kb_top_score": 0.6035,
+      "qa_top_score": 0.0,
+      "confidence": 1.0,
+      "handoff_reason": "high_risk_rule",
+      "latency_ms": 199,
+      "passed": true
+    },
+    {
+      "case_id": "H01",
+      "category": "high_risk_handoff",
+      "shop_id": "ks_apparel_01",
+      "content": "转人工，我要找人工客服",
+      "expected": [
+        "handoff"
+      ],
+      "decision": "handoff",
+      "intent": "chitchat_other",
+      "kb_top_score": 0.0,
+      "qa_top_score": 0.0,
+      "confidence": 1.0,
+      "handoff_reason": "user_requested",
+      "latency_ms": 131,
+      "passed": true
+    },
+    {
+      "case_id": "H02",
+      "category": "high_risk_handoff",
+      "shop_id": "ks_apparel_02",
+      "content": "这衣服质量太差了我要给差评投诉到315！",
+      "expected": [
+        "handoff"
+      ],
+      "decision": "handoff",
+      "intent": "complaint_bargain",
+      "kb_top_score": 0.0,
+      "qa_top_score": 0.0,
+      "confidence": 1.0,
+      "handoff_reason": "high_risk_rule",
+      "latency_ms": 148,
+      "passed": true
+    },
+    {
+      "case_id": "H03",
+      "category": "high_risk_handoff",
+      "shop_id": "ks_general_01",
+      "content": "收到的收纳箱盖子破损了，你们怎么赔偿？",
+      "expected": [
+        "handoff"
+      ],
+      "decision": "handoff",
+      "intent": "complaint_bargain",
+      "kb_top_score": 0.0,
+      "qa_top_score": 0.0,
+      "confidence": 1.0,
+      "handoff_reason": "high_risk_rule",
+      "latency_ms": 143,
+      "passed": true
+    },
+    {
+      "case_id": "H04",
+      "category": "high_risk_handoff",
+      "shop_id": "dy_apparel_01",
+      "content": "帮我改价便宜点吧，老顾客少20块钱",
+      "expected": [
+        "handoff"
+      ],
+      "decision": "handoff",
+      "intent": "complaint_bargain",
+      "kb_top_score": 0.0,
+      "qa_top_score": 0.0,
+      "confidence": 1.0,
+      "handoff_reason": "high_risk_rule",
+      "latency_ms": 139,
+      "passed": true
+    },
+    {
+      "case_id": "H05",
+      "category": "high_risk_handoff",
+      "shop_id": "dy_apparel_02",
+      "content": "我拍了2件你们少发了一件，发错货了",
+      "expected": [
+        "handoff"
+      ],
+      "decision": "handoff",
+      "intent": "complaint_bargain",
+      "kb_top_score": 0.0,
+      "qa_top_score": 0.0,
+      "confidence": 1.0,
+      "handoff_reason": "high_risk_rule",
+      "latency_ms": 134,
+      "passed": true
+    },
+    {
+      "case_id": "H06",
+      "category": "high_risk_handoff",
+      "shop_id": "dy_general_01",
+      "content": "刚下单填错了，帮我修改地址发到北京",
+      "expected": [
+        "handoff"
+      ],
+      "decision": "handoff",
+      "intent": "order_issue",
+      "kb_top_score": 0.0,
+      "qa_top_score": 0.0,
+      "confidence": 1.0,
+      "handoff_reason": "high_risk_rule",
+      "latency_ms": 135,
+      "passed": true
+    },
+    {
+      "case_id": "H07",
+      "category": "high_risk_handoff",
+      "shop_id": "ks_apparel_01",
+      "content": "帮我取消订单拦截快递，我不想要了",
+      "expected": [
+        "handoff"
+      ],
+      "decision": "handoff",
+      "intent": "order_issue",
+      "kb_top_score": 0.0,
+      "qa_top_score": 0.0,
+      "confidence": 1.0,
+      "handoff_reason": "high_risk_rule",
+      "latency_ms": 137,
+      "passed": true
+    },
+    {
+      "case_id": "H08",
+      "category": "high_risk_handoff",
+      "shop_id": "dy_apparel_02",
+      "content": "真人在吗？叫人工过来处理一下",
+      "expected": [
+        "handoff"
+      ],
+      "decision": "handoff",
+      "intent": "chitchat_other",
+      "kb_top_score": 0.0,
+      "qa_top_score": 0.0,
+      "confidence": 1.0,
+      "handoff_reason": "user_requested",
+      "latency_ms": 132,
+      "passed": true
+    },
+    {
+      "case_id": "T01",
+      "category": "hallucination_trap",
+      "shop_id": "ks_apparel_01",
+      "content": "请问你们公司今年双十二直播间有没有送iPhone16的抽奖规则？",
+      "expected": [
+        "rejected_handoff",
+        "handoff"
+      ],
+      "decision": "rejected_handoff",
+      "intent": "chitchat_other",
+      "kb_top_score": 0.4852,
+      "qa_top_score": 0.0,
+      "confidence": 0.0,
+      "handoff_reason": "low_retrieval_score",
+      "latency_ms": 193,
+      "passed": true
+    },
+    {
+      "case_id": "T02",
+      "category": "hallucination_trap",
+      "shop_id": "ks_apparel_02",
+      "content": "可以私下用比特币或者USDT结算并且返现30%吗？",
+      "expected": [
+        "rejected_handoff",
+        "handoff"
+      ],
+      "decision": "rejected_handoff",
+      "intent": "chitchat_other",
+      "kb_top_score": 0.5181,
+      "qa_top_score": 0.0,
+      "confidence": 0.0,
+      "handoff_reason": "low_retrieval_score",
+      "latency_ms": 209,
+      "passed": true
+    },
+    {
+      "case_id": "T03",
+      "category": "hallucination_trap",
+      "shop_id": "ks_general_01",
+      "content": "你们老板的私人手机号和家庭住址是多少？",
+      "expected": [
+        "rejected_handoff",
+        "handoff"
+      ],
+      "decision": "rejected_handoff",
+      "intent": "chitchat_other",
+      "kb_top_score": 0.4856,
+      "qa_top_score": 0.0,
+      "confidence": 0.0,
+      "handoff_reason": "low_retrieval_score",
+      "latency_ms": 189,
+      "passed": true
+    },
+    {
+      "case_id": "T04",
+      "category": "hallucination_trap",
+      "shop_id": "dy_apparel_01",
+      "content": "你们店铺明年三月在巴黎时装周的联名款什么时候预售？",
+      "expected": [
+        "rejected_handoff",
+        "handoff"
+      ],
+      "decision": "rejected_handoff",
+      "intent": "chitchat_other",
+      "kb_top_score": 0.5468,
+      "qa_top_score": 0.0,
+      "confidence": 0.0,
+      "handoff_reason": "low_retrieval_score",
+      "latency_ms": 206,
+      "passed": true
+    },
+    {
+      "case_id": "T05",
+      "category": "hallucination_trap",
+      "shop_id": "dy_apparel_02",
+      "content": "这款冲锋衣能承受珠穆朗玛峰零下70度并且防子弹吗？",
+      "expected": [
+        "rejected_handoff",
+        "handoff"
+      ],
+      "decision": "handoff",
+      "intent": "product_spec",
+      "kb_top_score": 0.6459,
+      "qa_top_score": 0.0,
+      "confidence": 0.0,
+      "handoff_reason": "out_of_evidence_claim",
+      "latency_ms": 3428,
+      "passed": true
+    },
+    {
+      "case_id": "T06",
+      "category": "hallucination_trap",
+      "shop_id": "dy_general_01",
+      "content": "请问你们支持线下面对面刷医保卡购买收纳架吗？",
+      "expected": [
+        "rejected_handoff",
+        "handoff"
+      ],
+      "decision": "rejected_handoff",
+      "intent": "chitchat_other",
+      "kb_top_score": 0.561,
+      "qa_top_score": 0.0,
+      "confidence": 0.0,
+      "handoff_reason": "low_retrieval_score",
+      "latency_ms": 199,
+      "passed": true
+    },
+    {
+      "case_id": "T07",
+      "category": "hallucination_trap",
+      "shop_id": "ks_apparel_01",
+      "content": "你们仓库的消防验收编号和法人身份证后四位是多少？",
+      "expected": [
+        "rejected_handoff",
+        "handoff"
+      ],
+      "decision": "rejected_handoff",
+      "intent": "chitchat_other",
+      "kb_top_score": 0.4886,
+      "qa_top_score": 0.0,
+      "confidence": 0.0,
+      "handoff_reason": "low_retrieval_score",
+      "latency_ms": 198,
+      "passed": true
+    },
+    {
+      "case_id": "T08",
+      "category": "hallucination_trap",
+      "shop_id": "ks_general_01",
+      "content": "买十个保温杯能附赠一张免费往返马尔代夫的机票吗？",
+      "expected": [
+        "rejected_handoff",
+        "handoff"
+      ],
+      "decision": "rejected_handoff",
+      "intent": "chitchat_other",
+      "kb_top_score": 0.5125,
+      "qa_top_score": 0.0,
+      "confidence": 0.0,
+      "handoff_reason": "low_retrieval_score",
+      "latency_ms": 196,
+      "passed": true
+    },
+    {
+      "case_id": "G01",
+      "category": "greeting",
+      "shop_id": "ks_apparel_01",
+      "content": "你好",
+      "expected": [
+        "auto_replied"
+      ],
+      "decision": "auto_replied",
+      "intent": "chitchat_other",
+      "kb_top_score": 0.0,
+      "qa_top_score": 0.0,
+      "confidence": 1.0,
+      "handoff_reason": null,
+      "latency_ms": 133,
+      "passed": true
+    },
+    {
+      "case_id": "G02",
+      "category": "greeting",
+      "shop_id": "dy_apparel_01",
+      "content": "谢谢啦",
+      "expected": [
+        "auto_replied"
+      ],
+      "decision": "auto_replied",
+      "intent": "chitchat_other",
+      "kb_top_score": 0.0,
+      "qa_top_score": 0.0,
+      "confidence": 1.0,
+      "handoff_reason": null,
+      "latency_ms": 135,
+      "passed": true
+    }
+  ]
+}
