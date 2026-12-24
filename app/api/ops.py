@@ -2,10 +2,11 @@
 
 from datetime import date
 
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, Depends, Query, Request
 from pydantic import BaseModel, Field
 
 from app.core.container import AppContainer
+from app.core.security import require_write_api_key
 from app.services.ops import (
     DailyDigestResponse,
     OpsAlertsResponse,
@@ -29,7 +30,11 @@ class PromoteQARequest(BaseModel):
     dedup_threshold: float = Field(default=0.92, ge=0.7, le=0.99)
 
 
-@router.post("/daily-digest", response_model=DailyDigestResponse)
+@router.post(
+    "/daily-digest",
+    response_model=DailyDigestResponse,
+    dependencies=[Depends(require_write_api_key)],
+)
 async def ops_daily_digest(
     request: Request,
     body: DailyDigestRequest | None = None,
@@ -46,7 +51,11 @@ async def ops_daily_digest(
     )
 
 
-@router.post("/promote-qa", response_model=PromoteQAResponse)
+@router.post(
+    "/promote-qa",
+    response_model=PromoteQAResponse,
+    dependencies=[Depends(require_write_api_key)],
+)
 async def ops_promote_qa(
     request: Request,
     body: PromoteQARequest | None = None,

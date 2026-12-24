@@ -3,13 +3,18 @@
 import json
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 
 from app.adapters import OutboundReply, get_adapter
 from app.core.container import AppContainer
+from app.core.security import enforce_public_llm_rate_limit
 from app.services.cs import RateLimitExceededError, ShopNotFoundError, SmartCSEngine
 
-router = APIRouter(prefix="/api/v1/webhooks", tags=["webhooks"])
+router = APIRouter(
+    prefix="/api/v1/webhooks",
+    tags=["webhooks"],
+    dependencies=[Depends(enforce_public_llm_rate_limit)],
+)
 
 
 async def _process_webhook(platform: str, request: Request) -> dict[str, Any]:

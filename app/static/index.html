@@ -242,7 +242,14 @@
       <h1>Ecom-Copilot 智能客服与经营自动化演示台</h1>
       <div class="sub">快手 / 抖店 6 店沙箱 · 4 层防幻觉客服门控 · Milvus + PG 双库协同 · 经营总控 Agent</div>
     </div>
-    <div id="health-pill" class="badge info">检测基础设施中...</div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:6px;">
+        <input id="admin-key-input" type="password" autocomplete="off" placeholder="管理口令（写操作/免限流）"
+               style="width:190px;padding:6px 10px;font-size:12px;" />
+        <span id="admin-key-status" class="badge warn" style="display:none;">已填口令</span>
+      </div>
+      <div id="health-pill" class="badge info">检测基础设施中...</div>
+    </div>
   </header>
 
   <nav>
@@ -519,6 +526,40 @@
       });
     });
 
+    // Admin X-API-Key (sessionStorage only; cleared when tab closes)
+    const ADMIN_KEY_STORAGE = 'ecom_admin_key';
+    const adminKeyInput = document.getElementById('admin-key-input');
+    const adminKeyStatus = document.getElementById('admin-key-status');
+    function getAdminKey() {
+      return (sessionStorage.getItem(ADMIN_KEY_STORAGE) || '').trim();
+    }
+    function syncAdminKeyUI() {
+      const val = getAdminKey();
+      if (adminKeyInput.value !== val) adminKeyInput.value = val;
+      adminKeyStatus.style.display = val ? 'inline-block' : 'none';
+      adminKeyStatus.className = 'badge ok';
+    }
+    adminKeyInput.addEventListener('input', () => {
+      const val = adminKeyInput.value.trim();
+      if (val) sessionStorage.setItem(ADMIN_KEY_STORAGE, val);
+      else sessionStorage.removeItem(ADMIN_KEY_STORAGE);
+      syncAdminKeyUI();
+    });
+    function authHeaders(base = {}) {
+      const headers = { ...base };
+      const key = getAdminKey();
+      if (key) headers['X-API-Key'] = key;
+      return headers;
+    }
+    function promptAdminKeyIf401(res, detail) {
+      if (res.status === 401) {
+        adminKeyInput.focus();
+        return detail || '此写操作需要管理员口令，请在页面右上角输入后重试';
+      }
+      return detail || `HTTP ${res.status}`;
+    }
+    syncAdminKeyUI();
+
     // Auto-sync platform when selecting shop
     document.getElementById('cs-shop').addEventListener('change', (e) => {
       document.getElementById('cs-platform').value = e.target.value.startsWith('dy_') ? 'douyin' : 'kuaishou';
@@ -563,7 +604,7 @@
       try {
         const res = await fetch('/api/v1/cs/chat', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify(payload),
         });
         const d = await res.json();
@@ -631,12 +672,12 @@
       if (!reply) return alert('请先填写人工回复内容');
       const res = await fetch(`/api/v1/tickets/${encodeURIComponent(ticketId)}/resolve`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ human_reply: reply, status: 'resolved' }),
       });
       if (!res.ok) {
-        const d = await res.json();
-        return alert('结单失败: ' + (d.detail || res.status));
+        const d = await res.json().catch(() => ({}));
+        return alert('结单失败: ' + promptAdminKeyIf401(res, d.detail));
       }
       loadTickets();
     };
@@ -661,7 +702,7 @@
       try {
         const res = await fetch('/api/v1/agent/chat', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify(payload),
         });
         const d = await res.json();
@@ -764,9 +805,13 @@
       btn.textContent = '解析并同步向量中...';
       resultBox.innerHTML = '<span class="badge info">正在解析文件并写入 PG + Milvus...</span>';
       try {
-        const res = await fetch('/api/v1/ingest/kb/file', { method: 'POST', body: fd });
-        const d = await res.json();
-        if (!res.ok) throw new Error(d.detail || JSON.stringify(d));
+        const res = await fetch('/api/v1/ingest/kb/file', {
+          method: 'POST',
+          headers: authHeaders(),
+          body: fd,
+        });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(promptAdminKeyIf401(res, d.detail || JSON.stringify(d)));
         const ok = d.status === 'synced' || d.status === 'skipped';
         resultBox.innerHTML = `
           <div class="ticket-item" style="margin:0;">
@@ -883,9 +928,12 @@
     async function deleteKBDoc(docId, title) {
       if (!confirm(`确认从 PG 与 Milvus 删除文档「${title}」(${docId})？`)) return;
       try {
-        const res = await fetch(`/api/v1/kb/${encodeURIComponent(docId)}`, { method: 'DELETE' });
-        const d = await res.json();
-        if (!res.ok) throw new Error(d.detail || JSON.stringify(d));
+        const res = await fetch(`/api/v1/kb/${encodeURIComponent(docId)}`, {
+          method: 'DELETE',
+          headers: authHeaders(),
+        });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(promptAdminKeyIf401(res, d.detail || JSON.stringify(d)));
         loadKBDocuments();
       } catch (err) {
         alert('删除失败: ' + err.message);

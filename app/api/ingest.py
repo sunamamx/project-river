@@ -2,10 +2,11 @@
 
 from typing import Any
 
-from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field
 
 from app.core.container import AppContainer
+from app.core.security import require_write_api_key
 from app.services.ingest import (
     IngestService,
     KBDocumentIngestItem,
@@ -14,7 +15,11 @@ from app.services.ingest import (
 )
 from app.services.kb.sync import KBSyncService
 
-router = APIRouter(prefix="/api/v1/ingest", tags=["ingest"])
+router = APIRouter(
+    prefix="/api/v1/ingest",
+    tags=["ingest"],
+    dependencies=[Depends(require_write_api_key)],
+)
 
 
 class ProductIngestRequest(BaseModel):

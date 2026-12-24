@@ -75,19 +75,112 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://open.feishu.cn/open-apis/bot/v2/hook/REPLACE_WITH_YOUR_WEBHOOK",
+        "url": "https://open.feishu.cn/open-apis/auth/v3/tenant_access_token/internal",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ msgtype: 'markdown', markdown: { content: $json.markdown } }) }}",
-        "options": {}
+        "jsonBody": "={\"app_id\": \"REPLACE_WITH_FEISHU_APP_ID\", \"app_secret\": \"REPLACE_WITH_FEISHU_APP_SECRET\"}",
+        "options": {
+          "timeout": 15000
+        }
       },
-      "id": "http-push-alerts",
-      "name": "Webhook: 推送运营异常告警",
+      "id": "http-feishu-token-alerts",
+      "name": "HTTP: 获取飞书 tenant_access_token",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [1020, 220],
+      "position": [1020, 140],
       "disabled": true,
-      "notes": "配置飞书/企微 Webhook URL 后启用本节点"
+      "notes": "填入飞书自建应用 App ID 与 App Secret 后启用本节点"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://open.feishu.cn/open-apis/im/v1/messages?receive_id_type=chat_id",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.tenant_access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ receive_id: 'REPLACE_WITH_FEISHU_CHAT_ID', msg_type: 'interactive', content: JSON.stringify({ header: { title: { tag: 'plain_text', content: 'Ecom-Copilot 运营异常巡检告警' }, template: 'orange' }, elements: [{ tag: 'markdown', content: String($('HTTP: 拉取断货/滞销/高退货与工单告警').item.json.markdown || '').slice(0, 3500) }] }) }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "http-push-alerts-feishu-group",
+      "name": "HTTP: 飞书应用推送（群聊）",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1280, 60],
+      "disabled": true,
+      "notes": "将 receive_id 替换为目标群 chat_id（oc_xxx）后启用本节点"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://open.feishu.cn/open-apis/im/v1/messages?receive_id_type=open_id",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.tenant_access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ receive_id: 'REPLACE_WITH_FEISHU_OPEN_ID', msg_type: 'interactive', content: JSON.stringify({ header: { title: { tag: 'plain_text', content: 'Ecom-Copilot 运营异常巡检告警' }, template: 'orange' }, elements: [{ tag: 'markdown', content: String($('HTTP: 拉取断货/滞销/高退货与工单告警').item.json.markdown || '').slice(0, 3500) }] }) }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "http-push-alerts-feishu-dm",
+      "name": "HTTP: 飞书应用推送（单聊）",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1280, 220],
+      "disabled": true,
+      "notes": "将 receive_id 替换为个人 open_id（ou_xxx）后启用本节点"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://qyapi.weixin.qq.com/cgi-bin/gettoken?corpid=REPLACE_WITH_WECOM_CORPID&corpsecret=REPLACE_WITH_WECOM_CORPSECRET",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "http-wecom-token-alerts",
+      "name": "HTTP: 获取企微 access_token",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1020, 360],
+      "disabled": true,
+      "notes": "填入企微自建应用 corpid 与 corpsecret 后启用本节点"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://qyapi.weixin.qq.com/cgi-bin/message/send?access_token={{ $json.access_token }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ touser: '@all', msgtype: 'markdown', agentid: 1000002, markdown: { content: String($('HTTP: 拉取断货/滞销/高退货与工单告警').item.json.markdown || '').slice(0, 1900) } }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "http-push-alerts-wecom",
+      "name": "HTTP: 企微应用推送异常告警",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1280, 360],
+      "disabled": true,
+      "notes": "将 agentid 替换为真实企微应用 AgentId（整数）及 touser 后启用本节点"
     }
   ],
   "connections": {
@@ -128,12 +221,44 @@
       "main": [
         [
           {
-            "node": "Webhook: 推送运营异常告警",
+            "node": "HTTP: 获取飞书 tenant_access_token",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP: 获取企微 access_token",
             "type": "main",
             "index": 0
           }
         ],
         []
+      ]
+    },
+    "HTTP: 获取飞书 tenant_access_token": {
+      "main": [
+        [
+          {
+            "node": "HTTP: 飞书应用推送（群聊）",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP: 飞书应用推送（单聊）",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP: 获取企微 access_token": {
+      "main": [
+        [
+          {
+            "node": "HTTP: 企微应用推送异常告警",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },

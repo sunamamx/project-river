@@ -1,9 +1,10 @@
 """Smart Customer Service direct chat and conversation history endpoints."""
 
-from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
 from app.adapters.base import InboundMessage
 from app.core.container import AppContainer
+from app.core.security import enforce_public_llm_rate_limit
 from app.services.cs import (
     RateLimitExceededError,
     ShopNotFoundError,
@@ -19,7 +20,11 @@ from app.services.cs.schemas import (
 router = APIRouter(prefix="/api/v1/cs", tags=["cs"])
 
 
-@router.post("/chat", response_model=CSChatResponse)
+@router.post(
+    "/chat",
+    response_model=CSChatResponse,
+    dependencies=[Depends(enforce_public_llm_rate_limit)],
+)
 async def cs_chat(body: CSChatRequest, request: Request) -> CSChatResponse:
     """Direct buyer chat endpoint for demo workbench and automated evaluation."""
     container: AppContainer = request.app.state.container

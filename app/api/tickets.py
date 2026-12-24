@@ -1,8 +1,9 @@
 """Handoff ticket management and human resolution endpoints."""
 
-from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
 from app.core.container import AppContainer
+from app.core.security import require_write_api_key
 from app.services.cs import TicketAlreadyResolvedError, TicketNotFoundError, TicketService
 from app.services.cs.schemas import (
     ResolveTicketRequest,
@@ -26,7 +27,11 @@ async def list_tickets(
     return await service.list_tickets(shop_id=shop_id, status=status, limit=limit)
 
 
-@router.post("/{ticket_id}/resolve", response_model=ResolveTicketResponse)
+@router.post(
+    "/{ticket_id}/resolve",
+    response_model=ResolveTicketResponse,
+    dependencies=[Depends(require_write_api_key)],
+)
 async def resolve_ticket(
     ticket_id: str,
     body: ResolveTicketRequest,

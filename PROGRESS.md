@@ -1,6 +1,6 @@
 # 智能客服与经营自动化工作流 — 项目进度跟踪
 
-> **当前阶段**：`Phase 1–6 全部完成并实网验收通过（生产稳定运行中）`  
+> **当前阶段**：`Phase 1–7 全部完成（n8n 飞书自建应用双通道实战 + 公网安全防护与演示收尾代码就绪）`  
 > **最后更新**：2026-12-24
 
 ---
@@ -18,15 +18,19 @@
 | Phase 5 工作流模板与上线 | 爆品/日报接口、n8n/Dify 模板、systemd 与生产机验收 | 已完成 | `/api/v1/ops/*`、4 个 n8n 模板、Dify OpenAPI、systemd 与独立 PG 备份脚本已部署上线，生产机 `:8100` 实网验收通过（常驻内存 ~128 MiB） |
 | Phase 5.5 企业 RAG 与文件上传 | MiniMax + Langfuse 接入、PDF/DOCX/MD 解析上传接口、20 篇企业级知识库入库 | 已完成 | 6 大依赖全绿；支持 PDF `page_no` / DOCX / MD 上传；20 篇企业文档（55,726 字 / 227 chunks）双域隔离上线（`33245fd`） |
 | Phase 6 闭环演示与实网验收 | Web 演示台补齐（文件上传 + 内部知识问答 + Agent 内部检索）、n8n 实网导入联调、真 LLM 52 用例评测留档 | 已完成 | 浏览器 E2E、4 条 n8n 实网执行、真 LLM 52/52 (100%) 评测全通（详见 `docs/EVAL_REPORT_2026-12-24.md`） |
+| Phase 7 自动化通知与公网安全演示 | n8n 飞书自建应用（群聊+单聊）与企微双通道升级、公网写保护/IP 限流、Cloudflare Tunnel 方案、演示与面试指南 | 已完成（待部署） | `03` 飞书群聊/单聊实网推送已绿；后端写保护/IP 限流与前端口令已通过 66 项单测；`docs/DEMO_AND_INTERVIEW_GUIDE.md` 已生成 |
 
 ---
 
 ## 二、当前任务清单
 
 ### 进行中（Doing）
-- 无（Phase 1–6 已全部闭环验收；按需可开启 n8n 定时调度、Cloudflare Tunnel 公网演示或飞书/企微通知）
+- 无（Phase 7 本地代码与文档已收尾；按需部署至生产机、配置 `DEMO_WRITE_API_KEY` 并在 Cloudflare Zero Trust 添加 `river.sunam8.cn` 路由）
 
 ### 待办（Todo）
+- [x] **P7-Stage A**：升级 4 条 n8n 工作流为飞书自建应用（群聊 + 单聊并行推送）+ 企微自建应用双通道模板，导入生产 n8n 并实网跑通 `03` 飞书卡片推送
+- [x] **P7-Stage B**：实现 `DEMO_WRITE_API_KEY` 写保护、Redis 公网 IP 双窗口限流、前端 `sessionStorage` 管理口令与 7 项安全单测；编写 `docs/DEMO_AND_INTERVIEW_GUIDE.md`
+- [ ] **P7-上线收口**：部署最新代码至 `zzh`、在 `/opt/project-b/.env` 配置 `DEMO_WRITE_API_KEY`、在 n8n `01/02/03` 补充 `X-API-Key` 请求头、在 Cloudflare Zero Trust 控制台添加 `river.sunam8.cn` → `http://192.168.31.174:8100`
 - [x] **P6-Step 1**：升级 Web 演示台（新增「知识库与文件上传」Tab、`INTERNAL` 内部检索面板）+ 增强经营 Agent `search_company_knowledge` 溯源字段（`file_name` / `section` / `page_no`）
 - [x] **P6-Step 2**：在生产机 n8n (`:8888`) 导入 4 个工作流模板并实网触发联调（日报痛点聚类、拒答回流、统一入库、库存告警）
 - [x] **P6-Step 3**：使用生产 MiniMax LLM 执行 52 用例完整离线评测，输出真实效果指标报告并核验 Langfuse Trace
@@ -62,7 +66,8 @@
 - [x] 创建 `/opt/project-b`（或最终定名目录）与独立 venv
 - [x] UFW 放行主服务端口：`sudo ufw allow from 192.168.31.0/24 to any port 8100 proto tcp`
 - [x] 配置 `ecom-copilot.service` 与独立的 PG 每日备份 systemd timer
-- [ ] （可选）在 Cloudflare Zero Trust 控制台为 `dkh` Tunnel 添加子域路由指向 `http://192.168.31.174:8100`
+- [ ] 在 Cloudflare Zero Trust 控制台为现有 Token 托管 Tunnel 添加 Public Hostname：`river.sunam8.cn` → `http://192.168.31.174:8100`
+- [ ] 在生产机 `/opt/project-b/.env` 新增 `DEMO_WRITE_API_KEY=<强口令>` 并重启 `ecom-copilot.service`，同时在生产 n8n 工作流 `01/02/03` 的 FastAPI HTTP 节点补充 `X-API-Key` 请求头
 
 ---
 
@@ -89,3 +94,5 @@
 - 完成 **P6-Step 3（真 LLM 52 用例全量客服评测与 3 轮调优闭环）**：基于生产 `MiniMax-M3.1-Flash` + Milvus + `bge-m3` 完成三轮 52 用例实网评测并产出 `docs/EVAL_REPORT_2026-12-24.md` 与 `docs/eval_report_2026-12-24.json`：Round 1 通过 51/52（`T05` 穿透 Gate 2 后由 LLM 自行答复）；在 `app/services/cs/prompts.py` 收紧严禁超纲作答约束后，Round 2 幻觉陷阱拒答率达 100% (8/8) 且 `P13` 反向证实对种子库缺失字段（透气指数数值）诚实拒答；对齐 `P13` 问法后 Round 3 达成 **52/52 (100.00%)** 全量通过（AI 自动回复占比 **63.46%**、纯 AI 独立闭环率 **67.31%**、幻觉拒答率 **100%**、首响 **P50 2.75s / P95 7.57s / Max 7.72s**）。
 - 完成 **P6-Step 4（项目收尾）**：同步更新 `README.md`、`PROJECT.md` 与 `PROGRESS.md`，固化完整架构、企业库数据、n8n 实网工作流与真 LLM 评测成果。
 - **生产机风扇高速运转排查与修复**：确认 `ecom-copilot.service` 本身极轻（累计 CPU 14.9s / 内存 142 MiB），根因为 Langfuse 配套的 `langfuse-clickhouse-1` 在 4 GiB 容器内因默认开启内置 `system.*_log` 自监控表，后台合并 `system.metric_log` 持续触发 `3.60 GiB` OOM 死循环（CPU 占满 ~98.5%、温度 61–65°C）。已在 `/opt/dialogue-gateway/storage/langfuse/` 挂载 `clickhouse-low-mem.xml`（禁用 12 个内置 `system.*_log` 表、日志降至 `warning`、`mark_cache_size` 限 `256 MiB`），重启并清理残留系统表，且同步沉淀至 `dialogue-gateway` 侧；处理后 ClickHouse CPU 降至 ~6.6%（静置趋近 0%）、内存降至 1.03 GiB、1 分钟负载由 1.67 降至 0.59、CPU 温度回落至 55–58°C，Langfuse 健康与业务数据均正常。
+- 完成 **Phase 7 Stage A（n8n 飞书自建应用双通道实网打通）**：完成飞书开放平台自建应用「river机器人」7 项应用身份权限开通与发布，升级 4 条 n8n 模板支持飞书群聊 (`chat_id`) + 单聊 (`open_id`) 并行卡片推送及企微自建应用推送（Git 内保持占位符与禁用状态），导入生产机 n8n 并在 `03_ecom_daily_ops_digest` 实网跑通全绿推送。
+- 完成 **Phase 7 Stage B（公网安全演示与面试文档收尾）**：新增 `app/core/security.py` 实现 `DEMO_WRITE_API_KEY` 写保护（`hmac.compare_digest`）与基于 Redis 的公网 IP 限流（12 次/分钟、100 次/天，管理员口令自动豁免，支持 `CF-Connecting-IP`）；升级 `app/static/index.html` 顶部栏接入 `sessionStorage` 管理口令与 401 提示；新增 `tests/test_security_guard.py`（全量 66 项离线单测 + `ruff` 全绿）；核实生产机 `cloudflared` 为 Cloudflare Zero Trust Token 托管模式（无需改机内文件）；产出 `docs/DEMO_AND_INTERVIEW_GUIDE.md` 5 分钟演示动线与面试速查。

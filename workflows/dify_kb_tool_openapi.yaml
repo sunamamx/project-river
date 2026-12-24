@@ -38,8 +38,17 @@ paths:
                   type: array
                   items:
                     type: string
-                    enum: [product, policy, logistics, faq]
+                    enum:
+                      - product
+                      - policy
+                      - logistics
+                      - faq
+                      - company_profile
+                      - company_policy
+                      - campaign_plan
+                      - staff_directory
                   nullable: true
+                  description: 可选文档类型过滤（含电商商品/售后/物流/FAQ及企业概况/规章制度/活动方案/人员名录）
                 include_global:
                   type: boolean
                   default: true

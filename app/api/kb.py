@@ -2,11 +2,12 @@
 
 from typing import Any, Literal
 
-from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import desc, func, select
 
 from app.core.container import AppContainer
+from app.core.security import require_write_api_key
 from app.db.models import KBDocument
 from app.services.kb.sync import KBSyncService
 
@@ -118,7 +119,7 @@ async def list_kb_documents(
     }
 
 
-@router.delete("/{doc_id}")
+@router.delete("/{doc_id}", dependencies=[Depends(require_write_api_key)])
 async def delete_kb_document(doc_id: str, request: Request) -> dict[str, Any]:
     container: AppContainer = request.app.state.container
     kb_sync = KBSyncService(container)

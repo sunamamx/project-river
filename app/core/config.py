@@ -69,6 +69,11 @@ class Settings(BaseSettings):
     kuaishou_app_secret: str = ""
     douyin_app_secret: str = ""
 
+    # Public demo security guard & IP rate limit
+    demo_write_api_key: str = ""
+    public_llm_rate_limit_per_min: int = Field(default=12, ge=1)
+    public_llm_rate_limit_per_day: int = Field(default=100, ge=1)
+
     @property
     def llm_configured(self) -> bool:
         return bool(self.llm_api_key.strip() and self.llm_base_url.strip())
