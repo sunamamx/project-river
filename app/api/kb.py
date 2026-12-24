@@ -15,7 +15,21 @@ class KBSearchRequest(BaseModel):
     query: str = Field(..., min_length=1, max_length=1000)
     shop_id: str | None = Field(default=None, max_length=32)
     top_k: int = Field(default=5, ge=1, le=20)
-    doc_types: list[Literal["product", "policy", "logistics", "faq"]] | None = None
+    doc_types: (
+        list[
+            Literal[
+                "product",
+                "policy",
+                "logistics",
+                "faq",
+                "company_profile",
+                "company_policy",
+                "campaign_plan",
+                "staff_directory",
+            ]
+        ]
+        | None
+    ) = None
     include_global: bool = True
     include_qa_memory: bool = True
     qa_top_k: int = Field(default=2, ge=1, le=10)

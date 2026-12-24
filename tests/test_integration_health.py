@@ -112,3 +112,66 @@ async def test_live_langfuse_auth_and_trace_smoke() -> None:
         assert trace_id
     finally:
         await container.close()
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+async def test_live_company_kb_layered_isolation() -> None:
+    """Verify INTERNAL docs are searchable in INTERNAL scope and isolated from buyer shops."""
+    settings = Settings()
+    container = AppContainer.from_settings(settings)
+    try:
+        kb = KBSyncService(container)
+
+        # 1. INTERNAL scope retrieves policies, campaigns, and staff directory
+        finance_res = await kb.search(
+            query="东阳渠锦贸易报销什么时候打款？1万元以上审批谁签字？",
+            shop_id="INTERNAL",
+            top_k=3,
+            include_global=True,
+            include_qa_memory=False,
+        )
+        assert finance_res["kb_hits"]
+        assert any(
+            h["doc_type"] == "company_policy" and h["shop_id"] == "INTERNAL"
+            for h in finance_res["kb_hits"]
+        )
+
+        staff_res = await kb.search(
+            query="谁负责快手店铺运营？客服主管是谁？",
+            shop_id="INTERNAL",
+            top_k=3,
+            include_global=True,
+            include_qa_memory=False,
+        )
+        assert staff_res["kb_hits"]
+        assert any(
+            h["doc_type"] == "staff_directory" and h["shop_id"] == "INTERNAL"
+            for h in staff_res["kb_hits"]
+        )
+
+        # 2. Buyer-facing shop scope retrieves GLOBAL company profile, never INTERNAL docs
+        buyer_res = await kb.search(
+            query="东阳渠锦贸易有限公司是哪里的公司？有哪些店铺？",
+            shop_id="ks_apparel_01",
+            top_k=5,
+            include_global=True,
+            include_qa_memory=False,
+        )
+        assert buyer_res["kb_hits"]
+        assert any(
+            h["doc_type"] == "company_profile" and h["shop_id"] == "GLOBAL"
+            for h in buyer_res["kb_hits"]
+        )
+        assert all(h["shop_id"] != "INTERNAL" for h in buyer_res["kb_hits"])
+
+        leak_probe = await kb.search(
+            query="林致远 宋丽华 报销审批 员工工号通讯录",
+            shop_id="ks_apparel_01",
+            top_k=5,
+            include_global=True,
+            include_qa_memory=False,
+        )
+        assert all(h["shop_id"] != "INTERNAL" for h in leak_probe["kb_hits"])
+    finally:
+        await container.close()

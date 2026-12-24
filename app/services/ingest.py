@@ -10,9 +10,31 @@ from pydantic import BaseModel, Field
 from app.core.container import AppContainer
 from app.db.models import Order, Product, Shop
 from app.services.kb.chunker import compute_content_hash, render_product_kb_content
+from app.services.kb.parser import build_file_doc_id, chunk_parsed_document, parse_file_bytes
 from app.services.kb.sync import KBSyncService
 
 logger = logging.getLogger(__name__)
+
+KBDocType = Literal[
+    "product",
+    "policy",
+    "logistics",
+    "faq",
+    "company_profile",
+    "company_policy",
+    "campaign_plan",
+    "staff_directory",
+]
+ALLOWED_KB_DOC_TYPES = {
+    "product",
+    "policy",
+    "logistics",
+    "faq",
+    "company_profile",
+    "company_policy",
+    "campaign_plan",
+    "staff_directory",
+}
 
 
 class ProductIngestItem(BaseModel):
@@ -34,7 +56,16 @@ class ProductIngestItem(BaseModel):
 class KBDocumentIngestItem(BaseModel):
     doc_id: str = Field(..., min_length=1, max_length=64)
     shop_id: str = Field(..., min_length=1, max_length=32)
-    doc_type: Literal["product", "policy", "logistics", "faq"]
+    doc_type: Literal[
+        "product",
+        "policy",
+        "logistics",
+        "faq",
+        "company_profile",
+        "company_policy",
+        "campaign_plan",
+        "staff_directory",
+    ]
     title: str = Field(..., min_length=1, max_length=200)
     content: str = Field(..., min_length=1)
     source_ref: str | None = Field(default=None, max_length=64)
@@ -193,7 +224,7 @@ class IngestService:
         results: list[dict[str, Any]] = []
 
         for item in items:
-            if item.shop_id != "GLOBAL":
+            if item.shop_id not in ("GLOBAL", "INTERNAL"):
                 async with self._container.postgres.session() as session:
                     shop = await session.get(Shop, item.shop_id)
                 if shop is None:
@@ -241,6 +272,58 @@ class IngestService:
             "skipped": skipped,
             "failed": failed,
             "results": results,
+        }
+
+    async def ingest_kb_file(
+        self,
+        *,
+        file_name: str,
+        raw_bytes: bytes,
+        shop_id: str = "INTERNAL",
+        doc_type: str = "company_policy",
+        doc_id: str | None = None,
+        title: str | None = None,
+        force_sync: bool = False,
+    ) -> dict[str, Any]:
+        """Parse an uploaded PDF/DOCX/MD/TXT file and sync it to PG + Milvus."""
+        if doc_type not in ALLOWED_KB_DOC_TYPES:
+            raise ValueError(f"Unsupported doc_type: {doc_type}")
+
+        if shop_id not in ("GLOBAL", "INTERNAL"):
+            async with self._container.postgres.session() as session:
+                shop = await session.get(Shop, shop_id)
+            if shop is None:
+                raise ValueError(f"Unknown shop_id: {shop_id}")
+
+        parsed = parse_file_bytes(file_name, raw_bytes)
+        final_title = (title or parsed.title).strip()[:200] or parsed.file_name[:200]
+        final_doc_id = (doc_id or build_file_doc_id(parsed.file_name, shop_id)).strip()[:64]
+        chunks = chunk_parsed_document(parsed, doc_type=doc_type, title=final_title)
+
+        res = await self._kb_sync.sync_document(
+            doc_id=final_doc_id,
+            shop_id=shop_id,
+            doc_type=doc_type,
+            title=final_title,
+            content=parsed.full_text,
+            source_ref=parsed.file_name[:64],
+            metadata=parsed.metadata,
+            pre_chunks=chunks,
+            force=force_sync,
+        )
+        return {
+            "doc_id": res.doc_id,
+            "file_name": parsed.file_name,
+            "file_ext": parsed.file_ext,
+            "title": final_title,
+            "shop_id": shop_id,
+            "doc_type": doc_type,
+            "page_count": parsed.page_count,
+            "char_count": len(parsed.full_text),
+            "status": res.status,
+            "chunk_count": res.chunk_count,
+            "version": res.version,
+            "error": res.error,
         }
 
     async def ingest_orders(self, items: list[OrderIngestItem]) -> dict[str, Any]:

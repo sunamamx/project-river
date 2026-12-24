@@ -13,7 +13,12 @@ from sqlalchemy import select
 
 from app.core.container import AppContainer
 from app.db.models import KBDocument
-from app.services.kb.chunker import chunk_document, compute_content_hash, truncate_utf8_bytes
+from app.services.kb.chunker import (
+    TextChunk,
+    chunk_document,
+    compute_content_hash,
+    truncate_utf8_bytes,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -38,7 +43,18 @@ def _encode_metadata_json(meta: dict[str, Any], max_bytes: int = 1000) -> str:
     slim = {
         k: truncate_utf8_bytes(str(v), 120)
         for k, v in meta.items()
-        if k in ("source_ref", "product_id", "sku_code", "category", "section")
+        if k
+        in (
+            "source_ref",
+            "product_id",
+            "sku_code",
+            "category",
+            "section",
+            "file_name",
+            "file_ext",
+            "page_no",
+            "page_count",
+        )
     }
     raw_slim = json.dumps(slim, ensure_ascii=False)
     if len(raw_slim.encode("utf-8")) <= max_bytes:
@@ -76,6 +92,7 @@ class KBSyncService:
         content: str,
         source_ref: str | None = None,
         metadata: dict[str, Any] | None = None,
+        pre_chunks: list[TextChunk] | None = None,
         force: bool = False,
     ) -> SyncResult:
         """Synchronize one document to PG and Milvus with zero-search-gap versioning."""
@@ -131,7 +148,11 @@ class KBSyncService:
                 await session.commit()
 
             # Step 2: Type-aware chunking + embedding
-            chunks = chunk_document(doc_type=doc_type, title=title, content=content)
+            chunks = (
+                pre_chunks
+                if pre_chunks is not None
+                else chunk_document(doc_type=doc_type, title=title, content=content)
+            )
             if not chunks:
                 raise ValueError(f"Document {doc_id} produced 0 chunks")
 
@@ -148,7 +169,10 @@ class KBSyncService:
             safe_doc_type = truncate_utf8_bytes(doc_type, 24)
             safe_title = truncate_utf8_bytes(title, 252, suffix="...")
             for chunk, vec in zip(chunks, vectors, strict=True):
-                meta_str = _encode_metadata_json({**base_meta, "section": chunk.section})
+                chunk_meta = {**base_meta, "section": chunk.section}
+                if chunk.page_no is not None:
+                    chunk_meta["page_no"] = chunk.page_no
+                meta_str = _encode_metadata_json(chunk_meta)
                 rows.append(
                     {
                         "chunk_id": truncate_utf8_bytes(

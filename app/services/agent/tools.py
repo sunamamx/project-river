@@ -139,6 +139,45 @@ OPENAI_TOOL_DEFINITIONS: list[dict[str, Any]] = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "search_company_knowledge",
+            "description": (
+                "语义检索东阳渠锦贸易有限公司的企业知识库（Milvus INTERNAL + GLOBAL 域），"
+                "涵盖公司简介、考勤/报销/绩效/客服SOP等规章制度、历年618/双十一活动方案复盘、"
+                "部门组织架构与员工岗位通讯录。"
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "query": {
+                        "type": "string",
+                        "description": "要查询的公司信息、制度、活动或人员问题",
+                    },
+                    "doc_types": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "company_profile",
+                                "company_policy",
+                                "campaign_plan",
+                                "staff_directory",
+                            ],
+                        },
+                        "description": "可选文档类型过滤，不传则检索全部企业知识库文档",
+                    },
+                    "top_k": {
+                        "type": "integer",
+                        "description": "返回最相关片段数，默认5",
+                        "default": 5,
+                    },
+                },
+                "required": ["query"],
+            },
+        },
+    },
 ]
 
 
@@ -163,6 +202,7 @@ class OpsAgentToolkit:
             "simulate_pricing_margin": self.simulate_pricing_margin,
             "query_order_logistics": self.query_order_logistics,
             "get_cs_quality_summary": self.get_cs_quality_summary,
+            "search_company_knowledge": self.search_company_knowledge,
         }
         handler = dispatch.get(tool_name)
         if handler is None:
@@ -504,3 +544,46 @@ class OpsAgentToolkit:
     ) -> dict[str, Any]:
         overview = await self._metrics.get_overview(days=days, shop_id=shop_id)
         return overview.model_dump()
+
+    async def search_company_knowledge(
+        self,
+        *,
+        query: str,
+        doc_types: list[str] | None = None,
+        top_k: int = 5,
+    ) -> dict[str, Any]:
+        top_k = max(1, min(int(top_k), 12))
+        allowed_types = {
+            "company_profile",
+            "company_policy",
+            "campaign_plan",
+            "staff_directory",
+        }
+        filtered_types = [t for t in (doc_types or []) if t in allowed_types] or list(
+            allowed_types
+        )
+        res = await self._kb_sync.search(
+            query=query,
+            shop_id="INTERNAL",
+            doc_types=filtered_types,
+            top_k=top_k,
+            include_global=True,
+            include_qa_memory=False,
+        )
+        hits = [
+            {
+                "doc_id": h.get("doc_id"),
+                "doc_type": h.get("doc_type"),
+                "shop_id": h.get("shop_id"),
+                "title": h.get("title"),
+                "score": round(float(h.get("score") or 0.0), 4),
+                "content": h.get("content"),
+            }
+            for h in res.get("kb_hits", [])
+        ]
+        return {
+            "query": query,
+            "top_score": round(float(res.get("kb_top_score") or 0.0), 4),
+            "count": len(hits),
+            "items": hits,
+        }

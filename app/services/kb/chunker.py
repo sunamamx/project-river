@@ -30,6 +30,7 @@ class TextChunk:
     index: int
     section: str
     content: str
+    page_no: int | None = None
 
 
 def compute_content_hash(content: str) -> str:

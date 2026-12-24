@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field
 
 from app.core.container import AppContainer
@@ -52,6 +52,35 @@ async def ingest_kb(payload: KBDocumentIngestRequest, request: Request) -> dict[
     container: AppContainer = request.app.state.container
     service = IngestService(container)
     return await service.ingest_kb_documents(payload.items, force_sync=payload.force_sync)
+
+
+@router.post("/kb/file")
+async def ingest_kb_file(
+    request: Request,
+    file: UploadFile = File(...),
+    shop_id: str = Form("INTERNAL"),
+    doc_type: str = Form("company_policy"),
+    doc_id: str | None = Form(None),
+    title: str | None = Form(None),
+    force_sync: bool = Form(False),
+) -> dict[str, Any]:
+    """Upload and parse a PDF / Word (.docx) / Markdown / TXT file into PG + Milvus."""
+    container: AppContainer = request.app.state.container
+    service = IngestService(container)
+    raw_bytes = await file.read()
+    file_name = file.filename or "uploaded.txt"
+    try:
+        return await service.ingest_kb_file(
+            file_name=file_name,
+            raw_bytes=raw_bytes,
+            shop_id=shop_id,
+            doc_type=doc_type,
+            doc_id=doc_id,
+            title=title,
+            force_sync=force_sync,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @router.post("/orders")

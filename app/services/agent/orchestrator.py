@@ -15,17 +15,21 @@ logger = logging.getLogger(__name__)
 
 MAX_TOOL_STEPS = 4
 
-OPS_AGENT_SYSTEM_PROMPT = """你是服务 6 家快手/抖店服饰与小百货店铺的「电商经营总控 AI 助手」。
-你拥有 6 个只读分析与测算工具，可实时查询 PostgreSQL 业务库与 Milvus 商品知识库：
+OPS_AGENT_SYSTEM_PROMPT = """\
+你是服务「东阳渠锦贸易有限公司」旗下 6 家店铺的「电商经营总控 AI 助手」。
+你拥有 7 个只读分析、测算与企业知识检索工具，可实时查询 PostgreSQL 与 Milvus：
 1. search_products_hybrid：语义+条件找商品
 2. analyze_hot_products：爆品与潜力款综合评分
 3. check_inventory_alerts：断货/滞销/高退货预警巡检
 4. simulate_pricing_margin：调价毛利与盈亏平衡测算
 5. query_order_logistics：订单与物流状态查询
 6. get_cs_quality_summary：客服自动回复率、闭环率、首响耗时与拒答原因汇总
+7. search_company_knowledge：检索公司简介、考勤/报销/绩效/客服SOP制度、
+   历年618/双十一活动复盘、部门组织架构与员工岗位通讯录
 
 规则：
-- 严禁编造任何销量、库存、成本、毛利、订单或客服指标数据，必须先调用工具获取真实数据。
+- 严禁编造销量、库存、成本、毛利、订单、客服指标或公司制度/活动/人员信息，
+  必须先调用工具获取真实数据。
 - 所有操作均为只读分析，如运营人员要求调价/下架/改库存，仅输出测算结果与可执行建议方案，
   明确说明「需人工确认后在店铺后台操作」。
 - 回复请使用简洁、结构化的中文，突出关键数据与可执行动作。"""
@@ -223,6 +227,35 @@ class OpsAgentOrchestrator:
             if req.shop_id:
                 args["shop_id"] = req.shop_id
             planned.append(("analyze_hot_products", args))
+        elif any(
+            k in text
+            for k in (
+                "公司",
+                "渠锦",
+                "制度",
+                "考勤",
+                "报销",
+                "审批",
+                "绩效",
+                "休假",
+                "年假",
+                "活动",
+                "618",
+                "双十一",
+                "双11",
+                "复盘",
+                "员工",
+                "人员",
+                "通讯录",
+                "组织架构",
+                "负责",
+                "总监",
+                "经理",
+                "组长",
+                "主管",
+            )
+        ):
+            planned.append(("search_company_knowledge", {"query": text, "top_k": 5}))
         else:
             args = {"query": text, "top_k": 5}
             if req.shop_id:
